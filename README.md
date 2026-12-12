@@ -704,6 +704,10 @@ return NextResponse.json({ error: '错误信息' }, { status: 400 });
 
 <div align="center">
 
+**不诱于誉，不恐于诽，率道而行，端然正己。**
+
+<sub>——《荀子·非十二子》</sub>
+
 **烬火不熄，创作不止。**
 
 </div>
