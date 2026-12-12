@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系统状态 - AEGIS 安全中心</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色（琥珀金 · 烬火社区） === */
+      --color-primary:              #f59e0b;
+      --color-primary-container:    #382a10;
+      --color-on-primary:           #0f1117;
+      /* === 背景 / 表面（深色层级链） === */
+      --color-background:                 #0f1117;
+      --color-surface-container-lowest:   #14171e;
+      --color-surface:                    #181b22;
+      --color-surface-container:          #1a1f2b;
+      --color-surface-container-high:     #1e2431;
+      --color-surface-container-highest:  #23272f;
+      /* === 文字 === */
+      --color-on-surface:           #f9fafb;
+      --color-on-surface-variant:   #9ca3af;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #2d323c;
+      --color-outline-variant:  #23272f;
+      /* === 圆角 === */
+      --radius-sm:   0.25rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   0.875rem;
+      --radius-2xl:  1rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题 · shadow-black/20 风格） === */
+      --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+      --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+      --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+      /* === 字体 === */
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23181b22"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%236b7280" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，当前页：系统状态 -->
+  <header class="bg-surface sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-primary w-5 h-5"></i>
+      <span class="font-bold text-lg">烬火社区 · AEGIS 安全中心</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-on-surface-variant">管理员</span>
+      <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-sm font-semibold">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 4rem)">
+    <aside class="w-60 shrink-0 bg-surface-container-lowest border-r border-outline-variant/20 overflow-y-auto flex flex-col">
+      <div class="p-3 space-y-0.5 flex-1">
+        <a href="aegis-admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gauge" class="w-4 h-4"></i>仪表盘
+        </a>
+        <a href="aegis-admin-punishments.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gavel" class="w-4 h-4"></i>处罚中心
+        </a>
+        <a href="aegis-admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="users" class="w-4 h-4"></i>风险用户
+        </a>
+        <a href="aegis-admin-events.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>风险事件
+        </a>
+        <a href="aegis-admin-blacklist.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="ban" class="w-4 h-4"></i>黑白名单
+        </a>
+        <a href="aegis-admin-rules.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>规则配置
+        </a>
+        <a href="aegis-admin-monitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="activity" class="w-4 h-4"></i>自动监控
+        </a>
+        <a href="aegis-admin-system.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="server" class="w-4 h-4"></i>系统状态
+        </a>
+      </div>
+      <div class="p-4 border-t border-outline-variant/20">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+          AEGIS v2.0 引擎运行中
+        </div>
+      </div>
+    </aside>
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-6">
+
+      <!-- 页头：标题 + 副标题 + 运行自检幽灵按钮 -->
+      <div id="page-header" class="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">系统状态</h1>
+          <p class="text-sm text-on-surface-variant mt-1">新表库 v2 运行健康度与引擎组件状态</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="last-check-time" class="hidden md:inline text-xs text-on-surface-variant">最后自检：今天 10:02</span>
+          <button id="btn-self-check" class="bg-transparent border border-outline-variant/30 text-on-surface px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>运行自检
+          </button>
+        </div>
+      </div>
+
+      <!-- 卡片：数据表健康（新架构 8 张表） -->
+      <section id="card-table-health" class="bg-surface rounded-lg shadow-card p-5 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">数据表健康</h2>
+            <span id="badge-table-health" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">
+              <span class="w-1.5 h-1.5 rounded-full bg-success"></span>8/8 正常
+            </span>
+          </div>
+          <span class="text-xs text-on-surface-variant">单一事实来源 · src/lib/aegis/tables.ts</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <div class="min-w-[720px]">
+            <!-- 表头 -->
+            <div class="grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-2.5 bg-surface-container rounded-md text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+              <span>表名</span>
+              <span>状态</span>
+              <span>行数</span>
+              <span>大小</span>
+              <span>最近写入</span>
+            </div>
+
+            <div id="table-health-list" class="divide-y divide-outline-variant/50">
+
+              <!-- 列表-数据表1：aegis_punishments 处罚记录 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="gavel" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_punishments</div>
+                      <div class="text-xs text-on-surface-variant">处罚记录</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">1,204</span>
+                  <span class="text-sm text-on-surface-variant">2.3 MB</span>
+                  <span class="text-sm text-on-surface-variant">2 分钟前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_punishments</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_punishments_user / idx_punishments_expires / idx_punishments_status · 主键 id(bigserial) · 支持 feature_key='*' 全功能通配处罚，撤销记录保留 revoked_by / revoke_reason 审计字段。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表2：aegis_feature_registry 功能注册表 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_feature_registry</div>
+                      <div class="text-xs text-on-surface-variant">功能注册表</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">20</span>
+                  <span class="text-sm text-on-surface-variant">48 KB</span>
+                  <span class="text-sm text-on-surface-variant">3 小时前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_feature_registry</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_feature_key(unique) · 内置 20 项功能种子数据，DB 与代码注册表双轨同步 · is_punishable / is_active 开关控制可处罚性。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表3：aegis_events 风险事件 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_events</div>
+                      <div class="text-xs text-on-surface-variant">风险事件</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">8,912</span>
+                  <span class="text-sm text-on-surface-variant">12.6 MB</span>
+                  <span class="text-sm text-on-surface-variant">40 秒前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_events</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_events_user / idx_events_created · 事件流 append-only，保留 90 天 · 分值影响与置信度随事件落库，供风险引擎复核。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表4：aegis_user_profiles 用户画像 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_user_profiles</div>
+                      <div class="text-xs text-on-surface-variant">用户画像</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">3,486</span>
+                  <span class="text-sm text-on-surface-variant">5.1 MB</span>
+                  <span class="text-sm text-on-surface-variant">1 分钟前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_user_profiles</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_profiles_risk · 风险分每日自动衰减 -2，正常贡献行为加分回写 · 信誉分与违规统计按五维模型聚合。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表5：aegis_blacklist 黑白名单 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_blacklist</div>
+                      <div class="text-xs text-on-surface-variant">黑白名单</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">42</span>
+                  <span class="text-sm text-on-surface-variant">96 KB</span>
+                  <span class="text-sm text-on-surface-variant">6 小时前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_blacklist</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_access_value(unique) · IP / 设备 / 用户三维度黑白名单 · 支持永久与期限条目，到期自动失效。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表6：aegis_rate_limits 速率限制 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_rate_limits</div>
+                      <div class="text-xs text-on-surface-variant">速率限制</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">15,208</span>
+                  <span class="text-sm text-on-surface-variant">9.8 MB</span>
+                  <span class="text-sm text-on-surface-variant">30 秒前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_rate_limits</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_rate_window · 滑动窗口计数，TTL 自动清理过期记录 · 窗口与阈值由 aegis_config 热配置。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表7：aegis_config 系统配置 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_config</div>
+                      <div class="text-xs text-on-surface-variant">系统配置</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">58</span>
+                  <span class="text-sm text-on-surface-variant">112 KB</span>
+                  <span class="text-sm text-on-surface-variant">昨天 22:14</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_config</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_config_key(unique) · 规则阈值 / 引擎开关 / 自动处罚时长档位 KV 存储 · 修改即时生效，无需重启引擎。</p>
+                </div>
+              </div>
+
+              <!-- 列表-数据表8：aegis_audit_logs 管理员审计 -->
+              <div class="tbl-wrap">
+                <div class="tbl-row grid grid-cols-[1.9fr_1fr_0.9fr_0.9fr_1fr] items-center px-4 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono text-sm text-on-surface truncate">aegis_audit_logs</div>
+                      <div class="text-xs text-on-surface-variant">管理员审计</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>正常
+                  </span>
+                  <span class="text-sm font-medium text-on-surface">2,031</span>
+                  <span class="text-sm text-on-surface-variant">4.4 MB</span>
+                  <span class="text-sm text-on-surface-variant">12 分钟前</span>
+                </div>
+                <div class="tbl-detail hidden px-4 py-3 bg-surface-container-lowest rounded-md">
+                  <p class="font-mono text-xs text-on-surface">aegis_audit_logs</p>
+                  <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">索引：idx_audit_admin / idx_audit_created · 管理员全操作留痕（处罚 / 解除 / 配置变更）· 保留 180 天，只读不可删改。</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 flex items-center gap-2 text-xs text-on-surface-variant">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i>
+          点击表行可查看索引与容量详情
+        </div>
+      </section>
+
+      <!-- 左右两栏：引擎组件 / 兼容性检查 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+
+        <!-- 左栏卡片：引擎组件（6 个组件） -->
+        <section id="card-engines" class="bg-surface rounded-lg shadow-card p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="cpu" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">引擎组件</h2>
+            <span id="badge-engines" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">
+              <span class="w-1.5 h-1.5 rounded-full bg-success"></span>6/6 在线
+            </span>
+          </div>
+
+          <!-- 组件表头 -->
+          <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-2 text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+            <span>组件</span>
+            <span>版本</span>
+            <span>状态</span>
+            <span class="text-right">平均耗时</span>
+          </div>
+
+          <div id="engine-list" class="divide-y divide-outline-variant/50">
+
+            <!-- 列表-引擎组件1：处罚引擎 enforce -->
+            <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="gavel" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                <span class="text-sm text-on-surface truncate">处罚引擎 enforce</span>
+              </div>
+              <span class="font-mono text-xs text-on-surface-variant">v2.0.3</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>在线
+              </span>
+              <span class="text-sm font-medium text-on-surface text-right">3.2ms</span>
+            </div>
+
+            <!-- 列表-引擎组件2：功能注册表 -->
+            <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                <span class="text-sm text-on-surface truncate">功能注册表</span>
+              </div>
+              <span class="font-mono text-xs text-on-surface-variant">v2.0.1</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>在线
+              </span>
+              <span class="text-sm font-medium text-on-surface text-right">0.8ms</span>
+            </div>
+
+            <!-- 列表-引擎组件3：风险评分引擎 -->
+            <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="brain" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                <span class="text-sm text-on-surface truncate">风险评分引擎</span>
+              </div>
+              <span class="font-mono text-xs text-on-surface-variant">v2.0.3</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>在线
+              </span>
+              <span class="text-sm font-medium text-on-surface text-right">5.6ms</span>
+            </div>
+
+            <!-- 列表-引擎组件4：内容检测器 -->
+            <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="scan-line" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                <span class="text-sm text-on-surface truncate">内容检测器</span>
+              </div>
+              <span class="font-mono text-xs text-on-surface-variant">v2.0.2</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>在线
+              </span>
+              <span class="text-sm font-medium text-on-surface text-right">8.4ms</span>
+            </div>
+
+            <!-- 列表-引擎组件5：速率限制器 -->
+            <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="timer" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                <span class="text-sm text-on-surface truncate">速率限制器</span>
+              </div>
+              <span class="font-mono text-xs text-on-surface-variant">v2.0.0</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>在线
+              </span>
+              <span class="text-sm font-medium text-on-surface text-right">0.6ms</span>
+            </div>
+
+            <!-- 列表-引擎组件6：通知分发 -->
+            <div class="grid grid-cols-[1.5fr_0.8fr_1fr_0.9fr] items-center gap-2 px-1 py-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+                <span class="text-sm text-on-surface truncate">通知分发</span>
+              </div>
+              <span class="font-mono text-xs text-on-surface-variant">v2.0.1</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>在线
+              </span>
+              <span class="text-sm font-medium text-on-surface text-right">12.1ms</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 右栏卡片：兼容性检查（7 项全部通过） -->
+        <section id="card-compat" class="bg-surface rounded-lg shadow-card p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">兼容性检查</h2>
+            <span id="badge-compat" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">7/7 通过</span>
+          </div>
+
+          <div id="compat-list" class="divide-y divide-outline-variant/50">
+
+            <!-- 检查项1：旧 API /api/aegis/* 代理 -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0">旧 API <span class="font-mono text-xs text-on-surface-variant">/api/aegis/*</span> 代理</span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+            <!-- 检查项2：旧 API /api/restrictions/* 代理 -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0">旧 API <span class="font-mono text-xs text-on-surface-variant">/api/restrictions/*</span> 代理</span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+            <!-- 检查项3：FEATURE_TYPES 旧键兼容 -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0"><span class="font-mono text-xs text-on-surface-variant">FEATURE_TYPES</span> 旧键兼容</span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+            <!-- 检查项4：内容检测接口不变 -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0">内容检测接口不变</span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+            <!-- 检查项5：登录封禁联动 banned-users -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0">登录封禁联动 <span class="font-mono text-xs text-on-surface-variant">banned-users</span></span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+            <!-- 检查项6：站内通知分发 -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0">站内通知分发</span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+            <!-- 检查项7：表初始化链接入 -->
+            <div class="flex items-center gap-3 py-3">
+              <span class="w-6 h-6 rounded-full bg-success/15 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-success"></i>
+              </span>
+              <span class="text-sm text-on-surface flex-1 min-w-0">表初始化链接入</span>
+              <span class="text-xs font-medium text-success shrink-0">通过</span>
+            </div>
+
+          </div>
+
+          <div class="mt-2 pt-3 border-t border-outline-variant/50 flex items-center gap-2 text-xs text-on-surface-variant">
+            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>全部旧接口保持兼容，论坛现有功能零破坏</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 卡片：最近部署时间线（3 条） -->
+      <section id="card-deploys" class="bg-surface rounded-lg shadow-card p-5">
+        <div class="flex items-center gap-2 mb-5">
+          <i data-lucide="rocket" class="w-4 h-4 text-primary"></i>
+          <h2 class="text-base font-semibold text-on-surface">最近部署</h2>
+        </div>
+
+        <div id="deploy-timeline" class="relative">
+          <div class="absolute left-[7px] top-2 bottom-2 w-px bg-outline-variant/50"></div>
+          <div class="space-y-7">
+
+            <!-- 时间线-部署1：v2.0.0 全新重构上线 -->
+            <div class="relative pl-8">
+              <span class="absolute left-0 top-0.5 w-[15px] h-[15px] rounded-full bg-primary border-[3px] border-background"></span>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span class="text-sm font-semibold text-on-surface">v2.0.0 全新重构上线</span>
+                <span class="text-xs text-on-surface-variant">今天 10:00</span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1 leading-relaxed">新表库 8 张表重建完成，旧 13 张表全部 DROP；处罚引擎 enforce 全站接入，20 项功能纳入可处罚注册表。</p>
+            </div>
+
+            <!-- 时间线-部署2：表库迁移完成 -->
+            <div class="relative pl-8">
+              <span class="absolute left-0 top-0.5 w-[15px] h-[15px] rounded-full bg-surface-container-highest border-[3px] border-background"></span>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span class="text-sm font-semibold text-on-surface">表库迁移完成</span>
+                <span class="text-xs text-on-surface-variant">昨天 22:14</span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1 leading-relaxed">13 张旧表历史数据清零，aegis_* 新表索引与功能注册表种子数据初始化完毕，启动链自动同步。</p>
+            </div>
+
+            <!-- 时间线-部署3：引擎热更新 -->
+            <div class="relative pl-8">
+              <span class="absolute left-0 top-0.5 w-[15px] h-[15px] rounded-full bg-surface-container-highest border-[3px] border-background"></span>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span class="text-sm font-semibold text-on-surface">引擎热更新</span>
+                <span class="text-xs text-on-surface-variant">昨天 18:30</span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1 leading-relaxed">风险评分引擎升级置信度门槛机制（默认 80%）：低于阈值仅记录告警事件，不再自动执行处罚。</p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <!-- @main-content:end -->
+  </div>
+  <!-- @nav:end -->
+
+  <script>lucide.createIcons();</script>
+  <script>
+    $(function () {
+
+      // 运行自检按钮：触发全量巡检（原型模拟 1.5s 加载态）
+      // 真实实现应调用后端全量巡检接口（如 /api/admin/aegis/system/selfcheck）：
+      // 1. 逐表执行 SELECT COUNT(*) 与 pg_total_relation_size，刷新"数据表健康"的行数 / 大小 / 最近写入
+      // 2. 对 6 个引擎组件逐一探活 ping，刷新版本号与平均耗时
+      // 3. 重跑 7 项兼容性检查，任一失败时徽章转红并在卡片顶部展示失败项与修复建议
+      // 4. 更新页头"最后自检"时间戳
+      $('#btn-self-check').on('click', function () {
+        const $btn = $(this);
+        if ($btn.prop('disabled')) return;
+        $btn.prop('disabled', true).attr('aria-busy', 'true');
+        $btn.html('<i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i>自检中…');
+        lucide.createIcons();
+        setTimeout(function () {
+          $btn.html('<i data-lucide="activity" class="w-3.5 h-3.5"></i>运行自检');
+          $btn.prop('disabled', false).removeAttr('aria-busy');
+          $('#last-check-time').text('最后自检：刚刚');
+          lucide.createIcons();
+          console.log('需要调用第三方接口实现全量巡检刷新（/api/admin/aegis/system/selfcheck）');
+        }, 1500);
+      });
+
+      // 数据表行点击：展开 / 收起该表的索引与容量详情（show/hide 手风琴，同页互斥）
+      $('#table-health-list').on('click', '.tbl-row', function () {
+        const $detail = $(this).siblings('.tbl-detail').first();
+        const willShow = $detail.hasClass('hidden');
+        $('#table-health-list .tbl-detail').addClass('hidden');
+        if (willShow) {
+          $detail.removeClass('hidden');
+        }
+      });
+
+    });
+  </script>
+</body>
+
+</html>

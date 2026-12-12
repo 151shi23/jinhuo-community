@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>余烬快跑 · 烬火官方</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: #0c0d12; overflow: hidden; font-family: system-ui, sans-serif; }
+  #wrap { position: relative; width: 100%; height: 100%; }
+  #cv { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud {
+    position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between;
+    color: #fbbf77; font-size: 14px; font-weight: 600; text-shadow: 0 1px 4px #000; pointer-events: none;
+  }
+  #who { color: #9ca3af; font-weight: 400; font-size: 12px; }
+  #over {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(10, 8, 6, 0.82); color: #fbbf77; gap: 12px; text-align: center;
+  }
+  #over.show { display: flex; }
+  #over h1 { font-size: 30px; letter-spacing: 4px; }
+  #finalScore { font-size: 46px; font-weight: 800; color: #ffd9a0; }
+  #over p { color: #9ca3af; font-size: 13px; }
+  #again {
+    margin-top: 6px; padding: 10px 34px; font-size: 16px; font-weight: 700; letter-spacing: 2px;
+    color: #1a0e05; background: linear-gradient(135deg, #fbbf77, #f97316); border: none; border-radius: 999px; cursor: pointer;
+  }
+  #report { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: #7dd3a0; min-height: 18px; }
+  #report.err { color: #f87171; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="hud"><span>余烬 <b id="score">0</b></span><span id="who"></span></div>
+  <div id="over">
+    <h1>余烬熄灭</h1>
+    <div id="finalScore">0</div>
+    <p id="tip">按 空格 / 点击屏幕 重新点燃</p>
+    <button id="again">再来一局</button>
+  </div>
+  <div id="report"></div>
+</div>
+<script>
+/*
+ * 余烬快跑（ember-run）— 烬火官方参考游戏
+ * 单文件零依赖。平台接入协议（postMessage 桥，透明源沙箱）：
+ *   游戏 → 父页：jinhuo:ready / jinhuo:score {score, durationSec}
+ *   父页 → 游戏：jinhuo:session {userId, username, seed, config} / jinhuo:score:ok|fail {message}
+ * 服务端唯一裁判：随机序列由服务端 seed 驱动；物理参数以服务端 config.physics 为准，本地常量仅 fallback。
+ * 成绩一律经桥交父页提交（本沙箱无网络能力），服务端校验通过后入榜。
+ */
+(function () {
+  'use strict';
+
+  // ---------- 会话（父页下发） ----------
+  var SESSION = { userId: null, username: '', seed: '', config: null, debug: false };
+  window.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if (d.type === 'jinhuo:session') {
+      SESSION = {
+        userId: d.userId != null ? d.userId : null,
+        username: String(d.username || '玩家'),
+        seed: String(d.seed || ''),
+        config: d.config || null,
+        debug: d.debug === true
+      };
+      document.getElementById('who').textContent = '玩家：' + SESSION.username + (SESSION.debug ? '（调试）' : '');
+    } else if (d.type === 'jinhuo:score:ok') {
+      showReport('成绩已记录 ✓', false);
+    } else if (d.type === 'jinhuo:score:fail') {
+      showReport('成绩上报失败：' + String(d.message || '未知原因'), true);
+    } else if (d.type === 'jinhuo:pay:ok') {
+      showReport('内购成功：' + String(d.message || ''), false);
+    } else if (d.type === 'jinhuo:pay:fail') {
+      showReport('内购提示：' + String(d.message || '暂未开放'), true);
+    }
+  });
+
+  function postToParent(msg) {
+    try { (window.parent || window).postMessage(msg, '*'); } catch (e) { /* 沙箱内无父页访问权 */ }
+  }
+
+  var readySeq = 0;
+  function announceReady() {
+    postToParent({ type: 'jinhuo:ready', t: ++readySeq });
+  }
+
+  var reportTimer = null;
+  function showReport(text, isErr) {
+    var el = document.getElementById('report');
+    el.textContent = text;
+    el.className = isErr ? 'err' : '';
+    if (reportTimer) clearTimeout(reportTimer);
+    if (!isErr) reportTimer = setTimeout(function () { el.textContent = ''; }, 4000);
+  }
+
+  // ---------- 种子随机（mulberry32 + FNV 哈希种子） ----------
+  function hashSeed(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- 物理参数：服务端下发优先，本地 fallback ----------
+  var LOCAL_PHYSICS = { gravity: 2600, jumpForce: 950, speed: 340, speedRampSec: 25 };
+  function physics() {
+    var p = (SESSION.config && SESSION.config.physics) || {};
+    return {
+      gravity: Number(p.gravity) > 0 ? Number(p.gravity) : LOCAL_PHYSICS.gravity,
+      jumpForce: Number(p.jumpForce) > 0 ? Number(p.jumpForce) : LOCAL_PHYSICS.jumpForce,
+      speed: Number(p.speed) > 0 ? Number(p.speed) : LOCAL_PHYSICS.speed,
+      speedRampSec: Number(p.speedRampSec) > 0 ? Number(p.speedRampSec) : LOCAL_PHYSICS.speedRampSec
+    };
+  }
+
+  // ---------- 游戏状态 ----------
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  var GROUND_RATIO = 0.78;
+  var state = null;
+  var raf = 0;
+  var lastTs = 0;
+
+  function resize() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  function newGame(isRestart) {
+    if (isRestart) {
+      // 游戏内重开 → 通知父页申领新的一次性会话凭证（父页持有，不进沙箱）
+      postToParent({ type: 'jinhuo:newgame' });
+    }
+    resize();
+    var rng = mulberry32(hashSeed(SESSION.seed || String(Date.now())));
+    var phys = physics();
+    state = {
+      rng: rng, phys: phys,
+      x: Math.floor(W * 0.18), y: H * GROUND_RATIO, vy: 0,
+      onGround: true, speed: phys.speed, elapsed: 0,
+      score: 0, embers: 0, dead: false,
+      obstacles: [], coins: [], parts: [],
+      nextObstacleX: W + 200, nextCoinX: W + 120,
+      groundOffset: 0, startedAt: Date.now()
+    };
+    document.getElementById('over').classList.remove('show');
+    document.getElementById('score').textContent = '0';
+    document.getElementById('report').textContent = '';
+    if (!raf) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+
+  function spawnObstacle(rng, sx) {
+    var r = rng();
+    var type = r < 0.55 ? 'pit' : (r < 0.85 ? 'pillar' : 'bird');
+    if (type === 'pit') {
+      var w = 60 + Math.floor(rng() * 80);
+      state.obstacles.push({ type: 'pit', x: sx, w: w });
+      return w + 260 + rng() * 220;
+    }
+    if (type === 'pillar') {
+      var h = 34 + Math.floor(rng() * 42);
+      state.obstacles.push({ type: 'pillar', x: sx, w: 26, h: h });
+      return 220 + rng() * 240;
+    }
+    state.obstacles.push({ type: 'bird', x: sx, w: 34, h: 24, fly: H * GROUND_RATIO - (70 + rng() * 60), ph: rng() * 6 });
+    return 260 + rng() * 260;
+  }
+
+  function jump() {
+    if (!state || state.dead) { newGame(true); return; }
+    if (state.onGround) {
+      state.vy = -state.phys.jumpForce;
+      state.onGround = false;
+      for (var i = 0; i < 8; i++) state.parts.push(mkPart(state.x, state.y, '#f97316'));
+    }
+  }
+
+  function mkPart(x, y, color) {
+    return { x: x, y: y, vx: (Math.random() - 0.5) * 180, vy: -Math.random() * 220, life: 0.5, color: color };
+  }
+
+  function die() {
+    state.dead = true;
+    var dur = Math.floor((Date.now() - state.startedAt) / 1000);
+    document.getElementById('finalScore').textContent = String(state.score);
+    document.getElementById('over').classList.add('show');
+    showReport('正在上报成绩…', false);
+    // 桥上报：分数 + 自报时长，交父页用一次性会话凭证提交（服务端唯一裁判）
+    postToParent({ type: 'jinhuo:score', score: state.score, durationSec: dur });
+  }
+
+  function loop(ts) {
+    raf = requestAnimationFrame(loop);
+    var dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    if (!state) return;
+
+    var phys = state.phys;
+    if (!state.dead) {
+      state.elapsed += dt;
+      // 速度随时间提升（上限 1.9 倍）
+      state.speed = Math.min(phys.speed * (1 + state.elapsed / phys.speedRampSec * 0.45), phys.speed * 1.9);
+      // 重力
+      if (!state.onGround) {
+        state.vy += phys.gravity * dt;
+        state.y += state.vy * dt;
+        var groundY = H * GROUND_RATIO;
+        if (state.y >= groundY) { state.y = groundY; state.vy = 0; state.onGround = true; }
+      }
+      // 障碍推进
+      var dx = state.speed * dt;
+      state.groundOffset = (state.groundOffset + dx) % 48;
+      for (var i = state.obstacles.length - 1; i >= 0; i--) {
+        state.obstacles[i].x -= dx;
+        if (state.obstacles[i].x + (state.obstacles[i].w || 40) < -20) state.obstacles.splice(i, 1);
+      }
+      if (state.obstacles.length === 0 || state.obstacles[state.obstacles.length - 1].x < W) {
+        state.nextObstacleX -= dx;
+        if (state.nextObstacleX <= 0) {
+          var gap = spawnObstacle(state.rng, W + 40);
+          state.nextObstacleX = gap;
+        }
+      }
+      // 碰撞
+      var px = state.x, pw = 22, ph2 = 30, py = state.y - ph2;
+      for (var j = 0; j < state.obstacles.length; j++) {
+        var o = state.obstacles[j];
+        var hit = false;
+        if (o.type === 'pit') {
+          hit = state.onGround && px + pw > o.x && px < o.x + o.w;
+        } else if (o.type === 'pillar') {
+          hit = px + pw > o.x && px < o.x + o.w && state.y > H * GROUND_RATIO - o.h;
+        } else {
+          var oy = o.fly + Math.sin(state.elapsed * 6 + o.ph) * 8;
+          hit = px + pw > o.x && px < o.x + o.w && py < oy + o.h && state.y > oy;
+        }
+        if (hit) { die(); break; }
+      }
+      // 得分（距离）
+      if (!state.dead) {
+        var prevScore = state.score;
+        state.score = Math.floor(state.elapsed * 10) + state.embers * 5;
+        if (state.score !== prevScore) document.getElementById('score').textContent = String(state.score);
+      }
+    }
+
+    // 粒子
+    for (var k = state.parts.length - 1; k >= 0; k--) {
+      var p2 = state.parts[k];
+      p2.life -= dt; p2.x += p2.vx * dt; p2.y += p2.vy * dt; p2.vy += 600 * dt;
+      if (p2.life <= 0) state.parts.splice(k, 1);
+    }
+
+    render();
+  }
+
+  function render() {
+    // 背景渐变
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#160b08');
+    grad.addColorStop(0.6, '#0c0d12');
+    grad.addColorStop(1, '#1a0f0a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 远景余烬星点
+    ctx.fillStyle = 'rgba(251,191,119,0.35)';
+    for (var s = 0; s < 26; s++) {
+      var sx = (s * 97 + (state ? state.elapsed * 12 : 0)) % W;
+      var sy = (s * 53) % (H * 0.5);
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    var groundY = H * GROUND_RATIO;
+
+    // 地面
+    ctx.fillStyle = '#241611';
+    ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.fillStyle = '#f97316';
+    for (var t = -48; t < W + 48; t += 48) {
+      var tx = t - (state ? state.groundOffset : 0);
+      ctx.globalAlpha = 0.5;
+      ctx.fillRect(tx, groundY, 24, 2);
+      ctx.globalAlpha = 1;
+    }
+
+    if (state) {
+      // 障碍
+      for (var j = 0; j < state.obstacles.length; j++) {
+        var o = state.obstacles[j];
+        if (o.type === 'pit') {
+          ctx.fillStyle = '#080604';
+          ctx.fillRect(o.x, groundY, o.w, H - groundY);
+          ctx.fillStyle = 'rgba(249,115,22,0.5)';
+          ctx.fillRect(o.x, groundY, o.w, 3);
+        } else if (o.type === 'pillar') {
+          ctx.fillStyle = '#3b2418';
+          ctx.fillRect(o.x, groundY - o.h, o.w, o.h);
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(o.x, groundY - o.h, o.w, 4);
+        } else {
+          var oy = o.fly + Math.sin(state.elapsed * 6 + o.ph) * 8;
+          ctx.fillStyle = '#7c2d12';
+          ctx.beginPath();
+          ctx.ellipse(o.x + o.w / 2, oy + o.h / 2, o.w / 2, o.h / 2, Math.sin(state.elapsed * 14) * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fbbf77';
+          ctx.fillRect(o.x + 6, oy + 6, 4, 2);
+        }
+      }
+
+      // 玩家（火焰精灵）
+      var flick = Math.sin(state.elapsed * 18) * 2;
+      ctx.fillStyle = state.onGround ? '#fbbf77' : '#fde68a';
+      ctx.beginPath();
+      ctx.moveTo(state.x, state.y);
+      ctx.quadraticCurveTo(state.x + 4, state.y - 34 - flick, state.x + 11, state.y - 38 - flick);
+      ctx.quadraticCurveTo(state.x + 20, state.y - 30, state.x + 22, state.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(state.x + 13, state.y - 24, 3, 3);
+      // 拖尾粒子
+      if (!state.dead && Math.random() < 0.35) state.parts.push(mkPart(state.x + 4, state.y - 10, 'rgba(249,115,22,0.8)'));
+      for (var k = 0; k < state.parts.length; k++) {
+        var p = state.parts[k];
+        ctx.globalAlpha = Math.max(p.life * 2, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 3, 3);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  // 输入
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+  });
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+  document.getElementById('again').addEventListener('click', function (e) {
+    e.stopPropagation();
+    newGame(true);
+  });
+
+  // 启动 + ready 心跳（父页 12s 未收到 ready 判加载失败）
+  resize();
+  newGame();
+  announceReady();
+  setInterval(announceReady, 5000);
+})();
+</script>
+</body>
+</html>

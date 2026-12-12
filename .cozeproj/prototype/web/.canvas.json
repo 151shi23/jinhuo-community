@@ -1,0 +1,52 @@
+{
+  "elements": [
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/games.html"
+      },
+      "title": "游戏中心",
+      "size": "web"
+    },
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/game-detail.html"
+      },
+      "title": "游戏详情",
+      "size": "web"
+    },
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/game-play.html"
+      },
+      "title": "游玩运行时",
+      "size": "web"
+    },
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/workshop.html"
+      },
+      "title": "创作工坊",
+      "size": "web"
+    },
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/workshop-upload.html"
+      },
+      "title": "上架提交",
+      "size": "web"
+    },
+    {
+      "type": "html",
+      "options": {
+        "path": ".cozeproj/prototype/web/admin-games.html"
+      },
+      "title": "审核中心",
+      "size": "web"
+    }
+  ]
+}

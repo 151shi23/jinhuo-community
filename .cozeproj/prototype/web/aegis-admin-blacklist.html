@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS 黑白名单</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色（琥珀金 · 烬火社区） === */
+      --color-primary:              #f59e0b;
+      --color-primary-container:    #382a10;
+      --color-on-primary:           #0f1117;
+      /* === 背景 / 表面（深色层级链） === */
+      --color-background:                 #0f1117;
+      --color-surface-container-lowest:   #14171e;
+      --color-surface:                    #181b22;
+      --color-surface-container:          #1a1f2b;
+      --color-surface-container-high:     #1e2431;
+      --color-surface-container-highest:  #23272f;
+      /* === 文字 === */
+      --color-on-surface:           #f9fafb;
+      --color-on-surface-variant:   #9ca3af;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #2d323c;
+      --color-outline-variant:  #23272f;
+      /* === 圆角 === */
+      --radius-sm:   0.25rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   0.875rem;
+      --radius-2xl:  1rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题 · shadow-black/20 风格） === */
+      --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+      --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+      --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+      /* === 字体 === */
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23181b22"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%236b7280" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-primary w-5 h-5"></i>
+      <span class="font-bold text-lg">烬火社区 · AEGIS 安全中心</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-on-surface-variant">管理员</span>
+      <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-sm font-semibold">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 4rem)">
+    <aside class="w-60 shrink-0 bg-surface-container-lowest border-r border-outline-variant/20 overflow-y-auto flex flex-col">
+      <div class="p-3 space-y-0.5 flex-1">
+        <a href="aegis-admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gauge" class="w-4 h-4"></i>仪表盘
+        </a>
+        <a href="aegis-admin-punishments.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gavel" class="w-4 h-4"></i>处罚中心
+        </a>
+        <a href="aegis-admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="users" class="w-4 h-4"></i>风险用户
+        </a>
+        <a href="aegis-admin-events.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>风险事件
+        </a>
+        <a href="aegis-admin-blacklist.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="ban" class="w-4 h-4"></i>黑白名单
+        </a>
+        <a href="aegis-admin-rules.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>规则配置
+        </a>
+        <a href="aegis-admin-monitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="activity" class="w-4 h-4"></i>自动监控
+        </a>
+        <a href="aegis-admin-system.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="server" class="w-4 h-4"></i>系统状态
+        </a>
+      </div>
+      <div class="p-4 border-t border-outline-variant/20">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+          AEGIS v2.0 引擎运行中
+        </div>
+      </div>
+    </aside>
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-6">
+
+      <!-- ===== 页头 ===== -->
+      <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">黑白名单</h1>
+          <p class="text-sm text-on-surface-variant mt-1">黑名单条目在进入引擎时直接拦截，白名单条目跳过全部风控检测</p>
+        </div>
+        <button id="btn-add-entry" class="bg-primary text-on-primary px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-2">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>添加条目
+        </button>
+      </div>
+
+      <!-- ===== Tab 切换（胶囊式） ===== -->
+      <div class="flex items-center justify-between gap-4 flex-wrap mt-6">
+        <div id="list-tabs" class="inline-flex items-center gap-1 bg-surface-container rounded-full p-1">
+          <button id="tab-blacklist" class="inline-flex items-center gap-2 pl-4 pr-2.5 py-1.5 rounded-full text-sm font-medium bg-primary text-on-primary transition-all">
+            黑名单
+            <span id="badge-blacklist-count" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-semibold bg-black/20 text-on-primary">6</span>
+          </button>
+          <button id="tab-whitelist" class="inline-flex items-center gap-2 pl-4 pr-2.5 py-1.5 rounded-full text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all">
+            白名单
+            <span id="badge-whitelist-count" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-semibold bg-surface-container-highest text-on-surface-variant">2</span>
+          </button>
+        </div>
+        <span class="text-xs text-on-surface-variant">列表每 60 秒与风控引擎自动同步</span>
+      </div>
+
+      <!-- ===== 面板容器 ===== -->
+      <div id="list-panels" class="mt-4">
+
+        <!-- 黑名单表格卡片 -->
+        <div id="panel-blacklist" class="bg-surface rounded-lg shadow-card overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-off" class="w-4 h-4 text-error"></i>
+              <span class="text-sm font-semibold text-on-surface">黑名单条目</span>
+              <span class="text-xs text-on-surface-variant">共 6 条 · 永久 3 / 限时 3</span>
+            </div>
+            <span class="text-xs text-on-surface-variant inline-flex items-center gap-1.5">
+              <i data-lucide="shield-ban" class="w-3.5 h-3.5"></i>命中即拦截 · 不进入风险评估
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <div class="min-w-[930px]">
+              <!-- 表头 -->
+              <div class="grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3 bg-surface-container text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+                <span>类型</span>
+                <span>目标值</span>
+                <span>原因</span>
+                <span>生效范围</span>
+                <span>添加时间</span>
+                <span>添加人</span>
+                <span>状态</span>
+                <span class="text-right">操作</span>
+              </div>
+              <div class="divide-y divide-outline-variant/10">
+
+                <!-- 列表-黑名单条目1：用户 SpamBot_07 · 永久封禁 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-primary/10 text-primary w-fit">
+                    <i data-lucide="user" class="w-3 h-3"></i>用户
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">SpamBot_07</span>
+                    <span class="text-xs text-on-surface-variant truncate">UID #88231</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="脚本刷帖封禁：30 秒内连续发布 12 条重复内容，置信度 97%">脚本刷帖封禁</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container-high text-on-surface w-fit">全站</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-05-12 14:32</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0001</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error w-fit">
+                    <i data-lucide="infinity" class="w-3 h-3"></i>永久封禁
+                  </span>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="bl-1">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="bl-1">移除</button>
+                  </div>
+                </div>
+
+                <!-- 列表-黑名单条目2：IP 203.0.113.45 · 限时 30 天 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-success/10 text-success w-fit">
+                    <i data-lucide="network" class="w-3 h-3"></i>IP
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">203.0.113.45</span>
+                    <span class="text-xs text-on-surface-variant truncate">ASN 64512 · 数据中心</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="代理池高频注册：24 小时内产生 47 次注册请求">代理池高频注册</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container text-on-surface-variant w-fit">仅登录</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-05-10 09:15</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0002</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning w-fit">
+                      <i data-lucide="clock" class="w-3 h-3"></i>限时 30 天
+                    </span>
+                    <span class="text-xs text-on-surface-variant">2024-06-09 到期</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="bl-2">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="bl-2">移除</button>
+                  </div>
+                </div>
+
+                <!-- 列表-黑名单条目3：设备 fp_a83f9c2e… · 永久封禁 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-error/10 text-error w-fit">
+                    <i data-lucide="smartphone" class="w-3 h-3"></i>设备
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">fp_a83f9c2e…</span>
+                    <span class="text-xs text-on-surface-variant truncate">Redmi K60 · Android 14</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="多账号共享设备指纹：关联 9 个已封禁账号">多账号共享设备指纹</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container-high text-on-surface w-fit">全站</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-05-08 21:47</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0001</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error w-fit">
+                    <i data-lucide="infinity" class="w-3 h-3"></i>永久封禁
+                  </span>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="bl-3">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="bl-3">移除</button>
+                  </div>
+                </div>
+
+                <!-- 列表-黑名单条目4：用户 Crypto_Ads_99 · 限时 7 天 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-primary/10 text-primary w-fit">
+                    <i data-lucide="user" class="w-3 h-3"></i>用户
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">Crypto_Ads_99</span>
+                    <span class="text-xs text-on-surface-variant truncate">UID #76124</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="广告推销恶意引流：多次发布站外导流链接">广告推销恶意引流</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container text-on-surface-variant w-fit">仅发帖</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-05-06 16:20</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0003</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning w-fit">
+                      <i data-lucide="clock" class="w-3 h-3"></i>限时 7 天
+                    </span>
+                    <span class="text-xs text-on-surface-variant">2024-05-13 到期</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="bl-4">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="bl-4">移除</button>
+                  </div>
+                </div>
+
+                <!-- 列表-黑名单条目5：IP 198.51.100.77 · 限时 1 天 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-success/10 text-success w-fit">
+                    <i data-lucide="network" class="w-3 h-3"></i>IP
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">198.51.100.77</span>
+                    <span class="text-xs text-on-surface-variant truncate">住宅代理 · 欧洲</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="CC 高频异常请求：单 IP 每分钟 800+ 次请求">CC 高频异常请求</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container-high text-on-surface w-fit">全站</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-05-05 03:08</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0002</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning w-fit">
+                      <i data-lucide="clock" class="w-3 h-3"></i>限时 1 天
+                    </span>
+                    <span class="text-xs text-on-surface-variant">2024-05-06 到期</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="bl-5">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="bl-5">移除</button>
+                  </div>
+                </div>
+
+                <!-- 列表-黑名单条目6：设备 fp_77d2b1aa41 · 永久封禁 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-error/10 text-error w-fit">
+                    <i data-lucide="smartphone" class="w-3 h-3"></i>设备
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">fp_77d2b1aa41</span>
+                    <span class="text-xs text-on-surface-variant truncate">MuMu 模拟器 12</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="模拟器批量注册：同指纹批量创建 15 个账号">模拟器批量注册</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container text-on-surface-variant w-fit">仅登录</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-05-01 11:55</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0001</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error w-fit">
+                    <i data-lucide="infinity" class="w-3 h-3"></i>永久封禁
+                  </span>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="bl-6">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="bl-6">移除</button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 白名单表格卡片（默认隐藏，Tab 切换显示） -->
+        <div id="panel-whitelist" class="hidden bg-surface rounded-lg shadow-card overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-success"></i>
+              <span class="text-sm font-semibold text-on-surface">白名单条目</span>
+              <span class="text-xs text-on-surface-variant">共 2 条 · 永久 1 / 限时 1</span>
+            </div>
+            <span class="text-xs text-on-surface-variant inline-flex items-center gap-1.5">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>命中即放行 · 跳过全部风控检测
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <div class="min-w-[930px]">
+              <!-- 表头 -->
+              <div class="grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3 bg-surface-container text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+                <span>类型</span>
+                <span>目标值</span>
+                <span>原因</span>
+                <span>生效范围</span>
+                <span>添加时间</span>
+                <span>添加人</span>
+                <span>状态</span>
+                <span class="text-right">操作</span>
+              </div>
+              <div class="divide-y divide-outline-variant/10">
+
+                <!-- 列表-白名单条目1：用户 初雪_Staff · 永久放行 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-primary/10 text-primary w-fit">
+                    <i data-lucide="user" class="w-3 h-3"></i>用户
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">初雪_Staff</span>
+                    <span class="text-xs text-on-surface-variant truncate">UID #00002</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="官方运维账号：接口联调与压测豁免">官方运维账号</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container-high text-on-surface w-fit">全站</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-04-20 10:00</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0001</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success w-fit">
+                    <i data-lucide="infinity" class="w-3 h-3"></i>永久放行
+                  </span>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="wl-1">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="wl-1">移除</button>
+                  </div>
+                </div>
+
+                <!-- 列表-白名单条目2：IP 10.0.8.0/24 · 限时 30 天 -->
+                <div class="list-row grid grid-cols-[100px_160px_minmax(140px,1fr)_84px_132px_96px_148px_92px] gap-x-4 items-center px-5 py-3.5 hover:bg-surface-container/50 transition-colors">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium bg-success/10 text-success w-fit">
+                    <i data-lucide="network" class="w-3 h-3"></i>IP
+                  </span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span class="text-sm font-medium text-on-surface font-mono truncate">10.0.8.0/24</span>
+                    <span class="text-xs text-on-surface-variant truncate">办公内网出口段</span>
+                  </div>
+                  <span class="text-sm text-on-surface truncate" title="内网测试环境出口：日常联调流量放行">内网测试环境出口</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs bg-surface-container-high text-on-surface w-fit">全站</span>
+                  <span class="text-xs text-on-surface-variant font-mono">2024-04-18 08:30</span>
+                  <span class="text-xs font-mono text-on-surface-variant">ADMIN#0002</span>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary w-fit">
+                      <i data-lucide="clock" class="w-3 h-3"></i>限时 30 天
+                    </span>
+                    <span class="text-xs text-on-surface-variant">2024-05-18 到期</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-3">
+                    <button class="btn-edit text-primary text-sm font-medium hover:underline" data-id="wl-2">编辑</button>
+                    <button class="btn-remove text-error text-sm font-medium hover:underline" data-id="wl-2">移除</button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+    <!-- @main-content:end -->
+  </div>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <!-- ===== 弹窗：添加条目（hidden，点击「+ 添加条目」打开） ===== -->
+  <div id="modal-add-entry" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-surface-container-high rounded-xl shadow-dialog max-w-md w-full max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold text-on-surface">添加条目</h2>
+          <p class="text-xs text-on-surface-variant mt-1">添加后立即生效，可在列表中编辑或移除</p>
+        </div>
+        <button id="btn-modal-close" class="w-8 h-8 rounded-md bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" aria-label="关闭">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 类型单选：用户 / IP / 设备 -->
+      <div class="mt-5">
+        <label class="block text-xs font-medium text-on-surface-variant mb-1.5">类型</label>
+        <div id="type-options" class="grid grid-cols-3 gap-2">
+          <button class="type-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium bg-primary/15 text-primary transition-colors" data-type="user" data-placeholder="输入用户名或 UID，如 SpamBot_07">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i>用户
+          </button>
+          <button class="type-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-type="ip" data-placeholder="输入 IP 或 CIDR 网段，如 203.0.113.45">
+            <i data-lucide="network" class="w-3.5 h-3.5"></i>IP
+          </button>
+          <button class="type-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-type="device" data-placeholder="输入设备指纹，如 fp_a83f9c2e">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>设备
+          </button>
+        </div>
+      </div>
+
+      <!-- 目标值 -->
+      <div class="mt-4">
+        <label class="block text-xs font-medium text-on-surface-variant mb-1.5">目标值</label>
+        <input id="input-target" type="text" placeholder="输入用户名或 UID，如 SpamBot_07"
+               class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors" />
+      </div>
+
+      <!-- 生效范围多选 chips -->
+      <div class="mt-4">
+        <label class="block text-xs font-medium text-on-surface-variant mb-1.5">生效范围（可多选）</label>
+        <div id="scope-options" class="flex flex-wrap gap-2">
+          <button class="scope-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-primary/15 text-primary transition-colors" data-scope="全站">全站</button>
+          <button class="scope-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-scope="仅发帖">仅发帖</button>
+          <button class="scope-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-scope="仅评论">仅评论</button>
+          <button class="scope-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-scope="仅登录">仅登录</button>
+        </div>
+      </div>
+
+      <!-- 时长档 chips：1天 / 7天 / 30天 / 永久 -->
+      <div class="mt-4">
+        <label class="block text-xs font-medium text-on-surface-variant mb-1.5">生效时长</label>
+        <div id="duration-options" class="flex flex-wrap gap-2">
+          <button class="duration-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-duration="1天">1 天</button>
+          <button class="duration-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-duration="7天">7 天</button>
+          <button class="duration-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-primary/15 text-primary transition-colors" data-duration="30天">30 天</button>
+          <button class="duration-chip inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" data-duration="永久">
+            <i data-lucide="infinity" class="w-3 h-3 mr-1"></i>永久
+          </button>
+        </div>
+      </div>
+
+      <!-- 原因 -->
+      <div class="mt-4">
+        <label class="block text-xs font-medium text-on-surface-variant mb-1.5">原因</label>
+        <textarea id="input-reason" rows="2" placeholder="填写添加原因，将记录到管理员审计日志"
+                  class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors resize-none"></textarea>
+      </div>
+
+      <!-- 底部操作 -->
+      <div class="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-outline-variant/20">
+        <button id="btn-modal-cancel" class="bg-surface-container text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">取消</button>
+        <button id="btn-modal-confirm" class="bg-primary text-on-primary px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-2">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>确认添加
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-surface-container-highest text-on-surface text-sm px-4 py-2.5 rounded-md shadow-float border border-outline-variant/20"></div>
+
+  <script>
+    $(function () {
+      /* ---------- 轻量 Toast ---------- */
+      var toastTimer = null;
+      function showToast(msg) {
+        var $t = $('#toast');
+        $t.text(msg).removeClass('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $t.addClass('hidden'); }, 2400);
+      }
+
+      /* ---------- Tab 切换：黑名单 / 白名单 ---------- */
+      function setTabState($tab, $badge, active) {
+        $tab.toggleClass('bg-primary text-on-primary', active)
+            .toggleClass('text-on-surface-variant hover:text-on-surface', !active);
+        $badge.toggleClass('bg-black/20 text-on-primary', active)
+              .toggleClass('bg-surface-container-highest text-on-surface-variant', !active);
+      }
+      $('#tab-blacklist').on('click', function () {
+        setTabState($('#tab-blacklist'), $('#badge-blacklist-count'), true);
+        setTabState($('#tab-whitelist'), $('#badge-whitelist-count'), false);
+        $('#panel-blacklist').removeClass('hidden');
+        $('#panel-whitelist').addClass('hidden');
+      });
+      $('#tab-whitelist').on('click', function () {
+        setTabState($('#tab-whitelist'), $('#badge-whitelist-count'), true);
+        setTabState($('#tab-blacklist'), $('#badge-blacklist-count'), false);
+        $('#panel-whitelist').removeClass('hidden');
+        $('#panel-blacklist').addClass('hidden');
+      });
+
+      /* ---------- 添加条目弹窗：打开 / 关闭 ---------- */
+      function openModal() { $('#modal-add-entry').removeClass('hidden'); }
+      function closeModal() { $('#modal-add-entry').addClass('hidden'); }
+      $('#btn-add-entry').on('click', openModal);
+      $('#btn-modal-cancel').on('click', closeModal);
+      $('#btn-modal-close').on('click', closeModal);
+      $('#modal-add-entry').on('click', function (e) {
+        if (e.target === this) closeModal(); // 点击遮罩关闭
+      });
+
+      /* ---------- 表单状态记录 ---------- */
+      var currentType = 'user';
+      var currentScope = ['全站'];
+      var currentDuration = '30天';
+
+      /* 类型单选（用户/IP/设备），联动目标值输入框 placeholder */
+      $('#type-options').on('click', '.type-chip', function () {
+        $('#type-options .type-chip').removeClass('bg-primary/15 text-primary')
+                                     .addClass('bg-surface-container text-on-surface-variant');
+        $(this).addClass('bg-primary/15 text-primary')
+               .removeClass('bg-surface-container text-on-surface-variant');
+        currentType = $(this).data('type');
+        $('#input-target').attr('placeholder', $(this).data('placeholder'));
+      });
+
+      /* 生效范围多选 chips：点击切换选中/取消 */
+      $('#scope-options').on('click', '.scope-chip', function () {
+        $(this).toggleClass('bg-primary/15 text-primary bg-surface-container text-on-surface-variant');
+        var scope = $(this).data('scope');
+        if ($(this).hasClass('bg-primary/15')) {
+          if (currentScope.indexOf(scope) === -1) currentScope.push(scope);
+        } else {
+          currentScope = currentScope.filter(function (s) { return s !== scope; });
+        }
+      });
+
+      /* 时长档单选 chips（1天/7天/30天/永久） */
+      $('#duration-options').on('click', '.duration-chip', function () {
+        $('#duration-options .duration-chip').removeClass('bg-primary/15 text-primary')
+                                             .addClass('bg-surface-container text-on-surface-variant');
+        $(this).addClass('bg-primary/15 text-primary')
+               .removeClass('bg-surface-container text-on-surface-variant');
+        currentDuration = $(this).data('duration');
+      });
+
+      /* 确认添加：前端校验必填项；实际应调用 POST /api/admin/aegis/access-list 创建条目并刷新列表 */
+      $('#btn-modal-confirm').on('click', function () {
+        var target = $.trim($('#input-target').val());
+        var reason = $.trim($('#input-reason').val());
+        if (!target) { showToast('请填写目标值'); $('#input-target').trigger('focus'); return; }
+        if (!reason) { showToast('请填写添加原因'); $('#input-reason').trigger('focus'); return; }
+        console.log('应调用 POST /api/admin/aegis/access-list 创建条目：', {
+          type: currentType, target: target, scope: currentScope, duration: currentDuration, reason: reason
+        });
+        showToast('条目已提交（原型演示，未真实写入）');
+        $('#input-target').val('');
+        $('#input-reason').val('');
+        closeModal();
+      });
+
+      /* ---------- 移除条目 ----------
+         原型直接删除该行 DOM 并同步 Tab 计数徽章；
+         实际应先弹 @modal(confirm-delete) 二次确认，再调用
+         DELETE /api/admin/aegis/access-list/{id} 并刷新列表 */
+      $('#list-panels').on('click', '.btn-remove', function () {
+        var $row = $(this).closest('.list-row');
+        var inBlack = $row.closest('#panel-blacklist').length > 0;
+        $row.remove();
+        if (inBlack) {
+          $('#badge-blacklist-count').text($('#panel-blacklist .list-row').length);
+        } else {
+          $('#badge-whitelist-count').text($('#panel-whitelist .list-row').length);
+        }
+        showToast('条目已移除（原型演示）');
+      });
+
+      /* ---------- 编辑按钮 - 点击后应打开添加条目弹窗并进入编辑模式：
+         1. 复用 #modal-add-entry，标题改为「编辑条目」，确认按钮文字改为「保存修改」
+         2. 按 data-id 回填该行数据：类型单选、目标值、生效范围多选、时长档、原因
+         3. 确认后调用 PUT /api/admin/aegis/access-list/{id} 更新条目并刷新行内容
+         4. 支持遮罩点击 / ESC 关闭，关闭后恢复为「添加」模式并清空表单 */
+      $('#list-panels').on('click', '.btn-edit', function () {
+        console.log('编辑条目:', $(this).data('id'), '（完整编辑交互见上方注释说明）');
+        openModal();
+      });
+    });
+  </script>
+
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

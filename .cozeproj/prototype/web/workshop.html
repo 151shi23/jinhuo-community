@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>创作工坊 - 烬火游戏</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色：烬火橙（暗夜余烬） === */
+      --color-primary:              #F97316;
+      --color-primary-container:    #7C2D12;
+      --color-on-primary:           #201207;
+      /* === 背景 / 表面（中性冷调深色阶梯） === */
+      --color-background:                 #1C1E22;
+      --color-surface-container-lowest:   #17181C;
+      --color-surface:                    #22242A;
+      --color-surface-container:          #26282F;
+      --color-surface-container-high:     #2C2E36;
+      --color-surface-container-highest:  #33363F;
+      /* === 文字 === */
+      --color-on-surface:           #E7E9EE;
+      --color-on-surface-variant:   #9BA1AD;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #3A3D46;
+      --color-outline-variant:  #2A2D34;
+      /* === 圆角 === */
+      --radius-sm:   0.375rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   1rem;
+      --radius-2xl:  1.25rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题加重） === */
+      --shadow-card:   0 2px 8px rgba(0,0,0,0.35);
+      --shadow-float:  0 10px 25px rgba(0,0,0,0.45);
+      --shadow-dialog: 0 25px 50px rgba(0,0,0,0.55);
+      --shadow-glow:   0 0 20px rgba(249,115,22,0.35);
+      /* === 字体 === */
+      --font-sans: "Noto Sans SC", system-ui, sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23f3f4f6"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%239ca3af" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface/90 backdrop-blur sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
+      <a href="games.html" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center shadow-glow">
+          <i data-lucide="flame" class="w-5 h-5 text-on-primary"></i>
+        </span>
+        <span class="font-bold text-lg tracking-wide">烬火游戏</span>
+      </a>
+      <!-- 桌面端导航 -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="games.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="gamepad" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>游戏中心
+        </a>
+        <a href="workshop.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-primary bg-primary/10" aria-current="page">
+          <i data-lucide="hammer" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>创作工坊
+        </a>
+        <a href="admin-games.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>审核中心
+        </a>
+      </nav>
+      <div class="hidden md:flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container">
+          <i data-lucide="coins" class="w-4 h-4 text-warning"></i>
+          <span class="text-sm font-semibold text-warning">1,280</span>
+          <span class="text-xs text-on-surface-variant">火币</span>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-surface" title="小初">初</div>
+      </div>
+      <!-- 移动端汉堡按钮 -->
+      <button id="btn-mobile-nav" class="md:hidden w-10 h-10 rounded-md bg-surface-container flex items-center justify-center text-on-surface" aria-label="打开菜单">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <!-- 移动端抽屉菜单 -->
+    <div id="nav-mobile-drawer" class="hidden md:hidden absolute top-16 left-0 right-0 bg-surface border-b border-outline-variant/30 shadow-float">
+      <nav class="flex flex-col p-4 gap-1">
+        <a href="games.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="gamepad" class="w-4 h-4"></i>游戏中心
+        </a>
+        <a href="workshop.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-primary bg-primary/10" aria-current="page">
+          <i data-lucide="hammer" class="w-4 h-4"></i>创作工坊
+        </a>
+        <a href="admin-games.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>审核中心
+        </a>
+      </nav>
+      <div class="flex items-center justify-between px-4 pb-4">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container">
+          <i data-lucide="coins" class="w-4 h-4 text-warning"></i>
+          <span class="text-sm font-semibold text-warning">1,280</span>
+          <span class="text-xs text-on-surface-variant">火币</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-on-surface-variant">小初</span>
+          <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-surface text-sm" title="小初">初</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <main class="max-w-7xl mx-auto w-full px-4 md:px-6 py-5 md:py-8 min-h-[calc(100vh-4rem)]">
+    <!-- @main-content:start -->
+    <div class="space-y-10">
+
+      <!-- ===== 1. Hero 区：GDevelop 零代码创作路线 ===== -->
+      <section id="section-hero" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-transparent shadow-card">
+        <!-- 右侧装饰水印（纯装饰，不参与交互） -->
+        <i data-lucide="hammer" class="absolute -right-4 -top-8 w-44 h-44 rotate-12 text-primary/10 pointer-events-none select-none"></i>
+        <i data-lucide="wand" class="absolute right-32 -bottom-8 w-28 h-28 -rotate-12 text-primary/10 pointer-events-none select-none"></i>
+
+        <div class="relative p-6 md:p-8">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>零代码创作 · GDevelop 路线
+          </span>
+          <h1 class="text-2xl md:text-3xl font-bold mt-3">用 GDevelop，不做代码也能做游戏</h1>
+          <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-2xl">手机装 GDevelop App 或用网页版，拖拽事件做出你的游戏，导出 HTML5 上传到烬火上架。</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <!-- 步骤卡1：下载 GDevelop -->
+            <div id="step-card-1" class="bg-surface/70 backdrop-blur border border-outline-variant/20 rounded-xl p-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="download" class="w-4 h-4 text-primary"></i>
+                </span>
+                <span class="text-xs font-semibold text-primary tracking-wide">STEP 1</span>
+              </div>
+              <h3 class="text-base font-semibold mt-2.5">下载 GDevelop</h3>
+              <p class="text-sm text-on-surface-variant mt-1">安卓 App / 桌面版 / 网页版，编辑器免费开源</p>
+            </div>
+            <!-- 步骤卡2：拖拽做游戏 -->
+            <div id="step-card-2" class="bg-surface/70 backdrop-blur border border-outline-variant/20 rounded-xl p-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-primary"></i>
+                </span>
+                <span class="text-xs font-semibold text-primary tracking-wide">STEP 2</span>
+              </div>
+              <h3 class="text-base font-semibold mt-2.5">拖拽做游戏</h3>
+              <p class="text-sm text-on-surface-variant mt-1">事件系统拖条件+动作，无需写代码</p>
+            </div>
+            <!-- 步骤卡3：导出 HTML5 上传 -->
+            <div id="step-card-3" class="bg-surface/70 backdrop-blur border border-outline-variant/20 rounded-xl p-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="upload" class="w-4 h-4 text-primary"></i>
+                </span>
+                <span class="text-xs font-semibold text-primary tracking-wide">STEP 3</span>
+              </div>
+              <h3 class="text-base font-semibold mt-2.5">导出 HTML5 上传</h3>
+              <p class="text-sm text-on-surface-variant mt-1">文件 → 导出 → HTML5 可玩包，得到 zip 直接传工坊</p>
+            </div>
+          </div>
+
+          <a href="workshop-upload.html" id="btn-upload-game" class="mt-6 inline-flex items-center gap-2 bg-primary text-on-primary px-5 py-2.5 rounded-md text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all shadow-glow">
+            <i data-lucide="upload" class="w-4 h-4"></i>上传我的游戏
+          </a>
+        </div>
+      </section>
+
+      <!-- ===== 2. 官方模板库 ===== -->
+      <section id="section-templates">
+        <div class="flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <h2 class="text-xl font-bold">先玩模板，换皮上架更快</h2>
+            <p class="text-sm text-on-surface-variant mt-1">官方模板导入 GDevelop 后改素材即可，换皮比从零开始快得多</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+          <!-- 列表-模板1：贪吃蛇换皮 -->
+          <div id="tpl-card-snake" class="bg-surface rounded-lg shadow-card overflow-hidden flex flex-col">
+            <img src="https://picsum.photos/seed/tpl-snake/640/360" alt="贪吃蛇换皮模板预览图" data-category="游戏娱乐" class="w-full h-40 object-cover">
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-semibold">贪吃蛇换皮</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">官方模板</span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1.5 flex-1">改配色、速度与难度，10 分钟即可换皮上架</p>
+              <a href="workshop-upload.html?template=snake" id="btn-use-snake" class="mt-4 inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary px-4 py-2 rounded-md text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all">
+                <i data-lucide="palette" class="w-4 h-4"></i>使用此模板
+              </a>
+            </div>
+          </div>
+          <!-- 列表-模板2：2048 换皮 -->
+          <div id="tpl-card-2048" class="bg-surface rounded-lg shadow-card overflow-hidden flex flex-col">
+            <img src="https://picsum.photos/seed/tpl-2048/640/360" alt="2048 换皮模板预览图" data-category="游戏娱乐" class="w-full h-40 object-cover">
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-semibold">2048 换皮</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">官方模板</span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1.5 flex-1">改数字与方块风格，合成玩法一键换新主题</p>
+              <a href="workshop-upload.html?template=2048" id="btn-use-2048" class="mt-4 inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary px-4 py-2 rounded-md text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all">
+                <i data-lucide="palette" class="w-4 h-4"></i>使用此模板
+              </a>
+            </div>
+          </div>
+          <!-- 列表-模板3：像素平台跳跃（第 2 期开放，置灰） -->
+          <div id="tpl-card-pixel-jump" class="bg-surface rounded-lg shadow-card overflow-hidden flex flex-col opacity-60">
+            <div class="relative">
+              <img src="https://picsum.photos/seed/tpl-pixel-jump/640/360" alt="像素平台跳跃模板预览图" data-category="游戏娱乐" class="w-full h-40 object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-background/80 text-on-surface-variant backdrop-blur">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>即将开放
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-semibold">像素平台跳跃</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">官方模板</span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1.5 flex-1">改关卡地图与角色动作，第 2 期开放</p>
+              <button id="btn-use-pixel-jump" disabled class="mt-4 inline-flex items-center justify-center gap-1.5 bg-surface-container text-on-surface-variant/60 px-4 py-2 rounded-md text-sm font-semibold cursor-not-allowed">
+                <i data-lucide="lock" class="w-4 h-4"></i>使用此模板
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 3. 我的作品 + 4. 侧栏收益卡 ===== -->
+      <section id="section-my-works" class="grid grid-cols-1 xl:grid-cols-4 gap-8 items-start">
+        <!-- 左侧：我的游戏列表 -->
+        <div class="xl:col-span-3 min-w-0">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <h2 class="text-xl font-bold">我的游戏</h2>
+            <div id="work-tabs" class="flex items-center gap-2 flex-wrap">
+              <!-- Tab：全部 -->
+              <button id="tab-all" data-status="all" aria-current="page" class="work-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-primary bg-primary/10 transition-colors">
+                全部<span class="tab-count text-xs opacity-80">5</span>
+              </button>
+              <!-- Tab：草稿 -->
+              <button id="tab-draft" data-status="draft" class="work-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+                草稿<span class="tab-count text-xs opacity-80">2</span>
+              </button>
+              <!-- Tab：审核中 -->
+              <button id="tab-reviewing" data-status="reviewing" class="work-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+                审核中<span class="tab-count text-xs opacity-80">1</span>
+              </button>
+              <!-- Tab：已上架 -->
+              <button id="tab-published" data-status="published" class="work-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+                已上架<span class="tab-count text-xs opacity-80">1</span>
+              </button>
+              <!-- Tab：未通过 -->
+              <button id="tab-rejected" data-status="rejected" class="work-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+                未通过<span class="tab-count text-xs opacity-80">1</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="work-list" class="mt-4 space-y-3">
+            <!-- 列表-作品1：像素矿工跑酷（已上架） -->
+            <div id="work-row-1" data-status="published" class="work-row bg-surface rounded-lg shadow-card p-4 flex items-center gap-4 hover:bg-surface-container/40 transition-colors">
+              <img src="https://picsum.photos/seed/work-miner-run/96/96" alt="像素矿工跑酷游戏封面图" data-category="游戏娱乐" class="w-14 h-14 rounded-lg object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-semibold work-name">像素矿工跑酷</h3>
+                  <span class="text-xs text-on-surface-variant">v1.3</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">已上架</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1.5 flex items-center gap-1">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span class="font-semibold text-on-surface">1.2k</span>游玩 · 更新于 2025-01-12
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="game-detail.html?id=miner-run" class="inline-flex items-center gap-1 bg-primary text-on-primary px-3 py-1.5 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">查看</a>
+                <a href="workshop-upload.html?game=miner-run" class="inline-flex items-center gap-1 bg-surface-container text-on-surface px-3 py-1.5 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">更新</a>
+              </div>
+            </div>
+            <!-- 列表-作品2：矿洞消消乐（审核中） -->
+            <div id="work-row-2" data-status="reviewing" class="work-row bg-surface rounded-lg shadow-card p-4 flex items-center gap-4 hover:bg-surface-container/40 transition-colors">
+              <img src="https://picsum.photos/seed/work-mine-match/96/96" alt="矿洞消消乐游戏封面图" data-category="游戏娱乐" class="w-14 h-14 rounded-lg object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-semibold work-name">矿洞消消乐</h3>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning">审核中</span>
+                </div>
+                <p class="text-xs text-warning mt-1.5 flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>AI 安检通过 · 等待人工终审
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0"></div>
+            </div>
+            <!-- 列表-作品3：贪吃蛇·黄昏配色（草稿） -->
+            <div id="work-row-3" data-status="draft" class="work-row bg-surface rounded-lg shadow-card p-4 flex items-center gap-4 hover:bg-surface-container/40 transition-colors">
+              <img src="https://picsum.photos/seed/work-snake-dusk/96/96" alt="贪吃蛇黄昏配色游戏封面图" data-category="游戏娱乐" class="w-14 h-14 rounded-lg object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-semibold work-name">贪吃蛇·黄昏配色</h3>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">草稿</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1.5 flex items-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>上次编辑 2025-01-10 · 尚未提交审核
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="workshop-upload.html?draft=snake-dusk" class="inline-flex items-center gap-1 bg-primary text-on-primary px-3 py-1.5 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">继续编辑</a>
+                <button class="btn-delete inline-flex items-center gap-1 text-error px-3 py-1.5 rounded-md text-sm font-medium hover:bg-error/10 active:scale-[0.98] transition-all">删除</button>
+              </div>
+            </div>
+            <!-- 列表-作品4：合成大西瓜改（未通过） -->
+            <div id="work-row-4" data-status="rejected" class="work-row bg-surface rounded-lg shadow-card p-4 flex items-center gap-4 hover:bg-surface-container/40 transition-colors">
+              <img src="https://picsum.photos/seed/work-synth-melon/96/96" alt="合成大西瓜改游戏封面图" data-category="游戏娱乐" class="w-14 h-14 rounded-lg object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-semibold work-name">合成大西瓜改</h3>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error">未通过</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1.5 flex items-center gap-1">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-error shrink-0"></i>
+                  拒绝理由：简介含站外引流信息，修改后可重新提交
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="workshop-upload.html?game=synth-melon" class="inline-flex items-center gap-1 bg-primary text-on-primary px-3 py-1.5 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">修改重提</a>
+              </div>
+            </div>
+            <!-- 列表-作品5：新草稿（草稿） -->
+            <div id="work-row-5" data-status="draft" class="work-row bg-surface rounded-lg shadow-card p-4 flex items-center gap-4 hover:bg-surface-container/40 transition-colors">
+              <img src="https://picsum.photos/seed/work-new-draft/96/96" alt="新草稿游戏封面图" data-category="游戏娱乐" class="w-14 h-14 rounded-lg object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-semibold work-name">新草稿</h3>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">草稿</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1.5 flex items-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>创建于 2025-01-14 · 还没有任何内容
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="workshop-upload.html?draft=new" class="inline-flex items-center gap-1 bg-primary text-on-primary px-3 py-1.5 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">继续编辑</a>
+                <button class="btn-delete inline-flex items-center gap-1 text-error px-3 py-1.5 rounded-md text-sm font-medium hover:bg-error/10 active:scale-[0.98] transition-all">删除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 空状态兜底（当前筛选下无作品时显示，默认隐藏） -->
+          <div id="work-empty" class="hidden bg-surface rounded-lg shadow-card p-10 text-center">
+            <i data-lucide="inbox" class="w-8 h-8 text-on-surface-variant/50 mx-auto"></i>
+            <p class="text-sm font-medium mt-3">暂无该状态的作品</p>
+            <p class="text-xs text-on-surface-variant mt-1">用模板换皮或从零开始，做出你的第一款游戏</p>
+          </div>
+        </div>
+
+        <!-- 右侧：创作者收益卡（xl 起显示为侧栏） -->
+        <aside id="card-earnings" class="xl:col-span-1 xl:sticky xl:top-24">
+          <div class="bg-surface rounded-lg shadow-card p-5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="coins" class="w-5 h-5 text-warning"></i>
+              <h3 class="text-base font-semibold">创作者收益</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div class="bg-surface-container rounded-lg p-3">
+                <p class="text-xs text-on-surface-variant">总游玩</p>
+                <p class="text-xl font-bold mt-1">1.2k</p>
+              </div>
+              <div class="bg-surface-container rounded-lg p-3">
+                <p class="text-xs text-on-surface-variant">本月分成</p>
+                <p class="text-xl font-bold mt-1 text-warning">0<span class="text-xs font-normal text-on-surface-variant ml-1">火币</span></p>
+              </div>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-4 leading-relaxed">内购分成功能第 2 期开放，开放后已上架作品的内购收入将按比例自动结算到火币余额。</p>
+            <a href="https://gdevelop.io" target="_blank" rel="noopener noreferrer" id="link-gdevelop" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full bg-surface-container text-on-surface px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">
+              <i data-lucide="external-link" class="w-4 h-4 text-primary"></i>了解 GDevelop
+            </a>
+          </div>
+        </aside>
+      </section>
+
+    </div>
+    <!-- @main-content:end -->
+  </main>
+
+  <!-- 删除确认 Modal（mock） -->
+  <div id="modal-delete" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-surface rounded-xl shadow-dialog max-w-md w-full p-6">
+      <div class="flex items-start gap-3">
+        <span class="w-10 h-10 rounded-full bg-error/15 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5 text-error"></i>
+        </span>
+        <div class="flex-1 min-w-0">
+          <h3 class="text-base font-semibold">删除作品</h3>
+          <p id="modal-delete-text" class="text-sm text-on-surface-variant mt-1">确定删除该作品？删除后无法恢复。</p>
+        </div>
+        <button id="btn-close-modal" class="text-on-surface-variant hover:text-on-surface transition-colors" aria-label="关闭">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="btn-cancel-delete" class="bg-surface-container text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">取消</button>
+        <button id="btn-confirm-delete" class="bg-error text-white px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $(function () {
+      let currentFilter = 'all';
+      let pendingDeleteRow = null;
+
+      // ===== Tab 切换激活态 =====
+      function setActiveTab($tab) {
+        $('#work-tabs .work-tab').each(function () {
+          const $t = $(this);
+          if ($t.is($tab)) {
+            $t.removeClass('text-on-surface-variant hover:text-on-surface hover:bg-surface-container')
+              .addClass('text-primary bg-primary/10')
+              .attr('aria-current', 'page');
+          } else {
+            $t.removeClass('text-primary bg-primary/10')
+              .removeAttr('aria-current')
+              .addClass('text-on-surface-variant hover:text-on-surface hover:bg-surface-container');
+          }
+        });
+      }
+
+      // ===== 按 data-status 过滤作品行卡（show/hide） =====
+      function applyFilter(status) {
+        let visible = 0;
+        $('#work-list .work-row').each(function () {
+          const match = (status === 'all') || ($(this).data('status') === status);
+          $(this).toggleClass('hidden', !match);
+          if (match) visible++;
+        });
+        $('#work-empty').toggleClass('hidden', visible > 0);
+      }
+
+      // Tab 点击：切换激活态并筛选
+      $('#work-tabs').on('click', '.work-tab', function () {
+        currentFilter = $(this).data('status');
+        setActiveTab($(this));
+        applyFilter(currentFilter);
+      });
+
+      // ===== 删除作品：弹出确认 Modal（事件委托到 #work-list） =====
+      $('#work-list').on('click', '.btn-delete', function () {
+        pendingDeleteRow = $(this).closest('.work-row');
+        const name = pendingDeleteRow.find('.work-name').text().trim();
+        $('#modal-delete-text').text('确定删除「' + name + '」？删除后该作品将无法恢复。');
+        $('#modal-delete').removeClass('hidden');
+      });
+
+      function closeDeleteModal() {
+        $('#modal-delete').addClass('hidden');
+        pendingDeleteRow = null;
+      }
+
+      $('#btn-cancel-delete').on('click', closeDeleteModal);
+      $('#btn-close-modal').on('click', closeDeleteModal);
+      $('#modal-delete').on('click', function (e) {
+        if (e.target === this) closeDeleteModal(); // 点击遮罩关闭
+      });
+
+      // 确认删除：从 DOM 移除该作品行，并刷新 tab 计数与当前筛选
+      $('#btn-confirm-delete').on('click', function () {
+        if (pendingDeleteRow && pendingDeleteRow.length) {
+          pendingDeleteRow.remove();
+          pendingDeleteRow = null;
+          refreshCounts();
+          applyFilter(currentFilter);
+        }
+        $('#modal-delete').addClass('hidden');
+      });
+
+      // ===== 删除后刷新各 tab 计数 =====
+      function refreshCounts() {
+        const rows = $('#work-list .work-row');
+        const countOf = s => rows.filter('[data-status="' + s + '"]').length;
+        $('#tab-all .tab-count').text(rows.length);
+        $('#tab-draft .tab-count').text(countOf('draft'));
+        $('#tab-reviewing .tab-count').text(countOf('reviewing'));
+        $('#tab-published .tab-count').text(countOf('published'));
+        $('#tab-rejected .tab-count').text(countOf('rejected'));
+      }
+    });
+  </script>
+  <script>
+    // 移动端抽屉菜单开合
+    $(function () {
+      $('#btn-mobile-nav').on('click', function () {
+        $('#nav-mobile-drawer').toggleClass('hidden');
+      });
+      $('#nav-mobile-drawer a').on('click', function () {
+        $('#nav-mobile-drawer').addClass('hidden');
+      });
+    });
+  </script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

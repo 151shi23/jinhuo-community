@@ -1,0 +1,66 @@
+node_modules
+dist
+.DS_Store
+*.swp
+.git/*
+__pycache__/
+*.pyc
+.venv/*
+*.o
+*.a
+/vendor
+*.egg-info/
+# 环境变量（仅保留示例文件）
+.env
+.env.*
+!.env.example
+
+# JS/TS bundlers & build outputs
+.next
+.nuxt
+.turbo
+.vercel
+.parcel-cache
+.cache
+coverage
+storybook-static
+
+# Package manager artifacts（pnpm-lock.yaml 必须进 git：部署端 frozen-lockfile 依赖它跳过镜像解析）
+package-lock.json
+yarn.lock
+.pnp*
+.npm
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Go tooling
+bin/
+*.test
+
+# Editor / IDE
+.vscode/
+.idea/
+*.iml
+
+# OS / misc
+Thumbs.db
+ehthumbs.db
+
+# Logs
+output.log
+*.log
+*.log.*
+logs/
+.cozeproj/reduction
+
+# Preview files
+.preview
+.codegraph
+
+# user uploads (large binaries)
+/assets/
+/uploads/

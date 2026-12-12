@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>如何清除浏览器缓存</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 { color: #3B82F6; }
+        .method {
+            background-color: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #3B82F6;
+        }
+        .shortcut {
+            background-color: #e0f2fe;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .success {
+            color: green;
+            font-size: 20px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .warning {
+            color: orange;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔄 浏览器缓存管理</h1>
+
+    <div class="warning" style="background-color: #dbeafe; border-color: #3B82F6; padding: 20px;">
+        <strong>🎉 自动清除功能已启用！</strong><br><br>
+        现在每次访问商城时，系统会自动清除所有旧缓存，包括 Service Worker、Cache Storage、localStorage 和 sessionStorage。<br>
+        如果页面顶部显示"✅ 缓存已清除"，说明自动清除成功。
+    </div>
+
+    <div class="method">
+        <h2>为什么需要清除缓存？</h2>
+        <p>由于之前的 Service Worker 缓存了旧代码，商品显示0点。现在已经：</p>
+        <ul>
+            <li>✅ 完全移除了 Service Worker 支持</li>
+            <li>✅ 添加了自动清除缓存功能</li>
+            <li>✅ 配置了禁止缓存的 HTTP 响应头</li>
+            <li>✅ 添加了禁止缓存的 meta 标签</li>
+        </ul>
+    </div>
+
+    <div class="method">
+        <h2>方法一：等待自动清除（推荐）</h2>
+        <p>系统会在页面加载时自动清除缓存，您会看到页面右上角显示：</p>
+        <p class="shortcut" style="color: green;">✅ 缓存已清除，正在加载最新版本...</p>
+        <p>看到这个提示后，商品价格应该就会正确显示。</p>
+    </div>
+
+    <div class="method">
+        <h2>方法二：强制刷新（如果自动清除失败）</h2>
+        <p>如果自动清除后商品仍显示0点，请尝试强制刷新：</p>
+        <p class="shortcut">Windows/Linux: <strong>Ctrl + Shift + R</strong> 或 <strong>Ctrl + F5</strong></p>
+        <p class="shortcut">Mac: <strong>Cmd + Shift + R</strong> 或 <strong>Cmd + F5</strong></p>
+    </div>
+
+    <div class="method">
+        <h2>方法三：使用浏览器控制台手动清除</h2>
+        <p>如果自动清除功能被禁用或失败，您可以：</p>
+        <ol>
+            <li>按 <strong>F12</strong> 打开开发者工具</li>
+            <li>切换到 <strong>Console</strong>（控制台）标签</li>
+            <li>输入 <code>clearCache()</code> 并按回车</li>
+            <li>确认清除后刷新页面</li>
+        </ol>
+        <p>您也可以输入 <code>showCacheInfo()</code> 查看当前的缓存状态。</p>
+    </div>
+
+    <div class="method">
+        <h2>方法四：清除浏览器缓存（如果以上方法都不行）</h2>
+        <h3>Chrome / Edge:</h3>
+        <ol>
+            <li>按 <strong>Ctrl + Shift + Delete</strong> (Windows) 或 <strong>Cmd + Shift + Delete</strong> (Mac)</li>
+            <li>选择"缓存的图片和文件"</li>
+            <li>点击"清除数据"</li>
+        </ol>
+        
+        <h3>Firefox:</h3>
+        <ol>
+            <li>按 <strong>Ctrl + Shift + Delete</strong> (Windows) 或 <strong>Cmd + Shift + Delete</strong> (Mac)</li>
+            <li>选择"缓存"</li>
+            <li>点击"立即清除"</li>
+        </ol>
+        
+        <h3>Safari:</h3>
+        <ol>
+            <li>点击菜单栏的"Safari"</li>
+            <li>选择"清除历史记录..."</li>
+            <li>确保选中"所有历史记录"或选择时间范围</li>
+            <li>点击"清除历史记录"</li>
+        </ol>
+    </div>
+
+    <div class="method">
+        <h2>方法五：使用无痕/隐私浏览模式（临时方案）</h2>
+        <p class="shortcut">Chrome/Edge: <strong>Ctrl + Shift + N</strong> (Windows) 或 <strong>Cmd + Shift + N</strong> (Mac)</p>
+        <p class="shortcut">Firefox: <strong>Ctrl + Shift + P</strong> (Windows) 或 <strong>Cmd + Shift + P</strong> (Mac)</p>
+        <p class="shortcut">Safari: <strong>Cmd + Shift + N</strong> (Mac)</p>
+    </div>
+
+
+    <div class="success">
+        ✅ 清除缓存后，商品价格应该正确显示：<br><br>
+        商品1: 1 点<br>
+        商品2: 1 点<br>
+        商品3: 10 点<br>
+        商品4: 89 点<br>
+        商品5: 100 点
+    </div>
+
+    <div style="background-color: #fef3c7; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #f59e0b;">
+        <strong>💡 提示：</strong><br>
+        从现在开始，每次访问商城时系统会自动清除缓存，您应该不会再遇到商品显示0点的问题。<br>
+        如果再次遇到问题，请按 <kbd style="padding: 2px 6px; background: #f5f5f5; border: 1px solid #ccc; border-radius: 3px;">Ctrl</kbd> + <kbd style="padding: 2px 6px; background: #f5f5f5; border: 1px solid #ccc; border-radius: 3px;">Shift</kbd> + <kbd style="padding: 2px 6px; background: #f5f5f5; border: 1px solid #ccc; border-radius: 3px;">R</kbd> 强制刷新页面。
+    </div>
+
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/" style="background-color: #3B82F6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-size: 18px;">
+            返回商城
+        </a>
+    </div>
+</body>
+</html>

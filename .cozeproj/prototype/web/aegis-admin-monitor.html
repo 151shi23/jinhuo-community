@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动监控 - AEGIS 安全中心</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色（琥珀金 · 烬火社区） === */
+      --color-primary:              #f59e0b;
+      --color-primary-container:    #382a10;
+      --color-on-primary:           #0f1117;
+      /* === 背景 / 表面（深色层级链） === */
+      --color-background:                 #0f1117;
+      --color-surface-container-lowest:   #14171e;
+      --color-surface:                    #181b22;
+      --color-surface-container:          #1a1f2b;
+      --color-surface-container-high:     #1e2431;
+      --color-surface-container-highest:  #23272f;
+      /* === 文字 === */
+      --color-on-surface:           #f9fafb;
+      --color-on-surface-variant:   #9ca3af;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #2d323c;
+      --color-outline-variant:  #23272f;
+      /* === 圆角 === */
+      --radius-sm:   0.25rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   0.875rem;
+      --radius-2xl:   1rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题 · shadow-black/20 风格） === */
+      --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+      --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+      --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+      /* === 字体 === */
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23181b22"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%236b7280" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-primary w-5 h-5"></i>
+      <span class="font-bold text-lg">烬火社区 · AEGIS 安全中心</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-on-surface-variant">管理员</span>
+      <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-sm font-semibold">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 4rem)">
+    <aside class="w-60 shrink-0 bg-surface-container-lowest border-r border-outline-variant/20 overflow-y-auto flex flex-col">
+      <div class="p-3 space-y-0.5 flex-1">
+        <a href="aegis-admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gauge" class="w-4 h-4"></i>仪表盘
+        </a>
+        <a href="aegis-admin-punishments.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gavel" class="w-4 h-4"></i>处罚中心
+        </a>
+        <a href="aegis-admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="users" class="w-4 h-4"></i>风险用户
+        </a>
+        <a href="aegis-admin-events.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>风险事件
+        </a>
+        <a href="aegis-admin-blacklist.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="ban" class="w-4 h-4"></i>黑白名单
+        </a>
+        <a href="aegis-admin-rules.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>规则配置
+        </a>
+        <a href="aegis-admin-monitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="activity" class="w-4 h-4"></i>自动监控
+        </a>
+        <a href="aegis-admin-system.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="server" class="w-4 h-4"></i>系统状态
+        </a>
+      </div>
+      <div class="p-4 border-t border-outline-variant/20">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+          AEGIS v2.0 引擎运行中
+        </div>
+      </div>
+    </aside>
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-6">
+      <!-- 页头：标题 + 引擎总开关 -->
+      <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">自动监控</h1>
+          <p class="text-sm text-on-surface-variant mt-1">自动判罚引擎运行状态与判罚日志</p>
+        </div>
+        <div class="bg-surface rounded-lg shadow-card px-4 py-3 flex items-center gap-4">
+          <div>
+            <div class="text-sm font-semibold text-on-surface">引擎总开关</div>
+            <div class="text-xs text-on-surface-variant mt-0.5">运行中 · 置信度门槛 80%</div>
+          </div>
+          <button id="switch-engine" role="switch" aria-checked="true" aria-label="自动判罚引擎总开关"
+            class="relative w-11 h-6 rounded-full bg-primary transition-colors shrink-0">
+            <span id="switch-engine-knob" class="absolute top-0.5 left-[1.375rem] w-5 h-5 rounded-full bg-on-primary shadow transition-all"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 引擎状态卡行（4 张等宽卡片） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+        <!-- 状态卡-信号采集 -->
+        <div class="bg-surface rounded-lg shadow-card p-5">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <i data-lucide="radio" class="w-5 h-5 text-primary"></i>
+            </div>
+            <span class="engine-badge inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>运行中
+            </span>
+          </div>
+          <div class="mt-4 text-xs text-on-surface-variant">信号采集</div>
+          <div class="mt-1 text-2xl font-bold text-on-surface leading-none">18,204<span class="text-xs font-normal text-on-surface-variant ml-1.5">次 · 今日采集</span></div>
+        </div>
+        <!-- 状态卡-内容检测 -->
+        <div class="bg-surface rounded-lg shadow-card p-5">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <i data-lucide="file-search" class="w-5 h-5 text-primary"></i>
+            </div>
+            <span class="engine-badge inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>运行中
+            </span>
+          </div>
+          <div class="mt-4 text-xs text-on-surface-variant">内容检测</div>
+          <div class="mt-1 text-2xl font-bold text-on-surface leading-none">1,032<span class="text-xs font-normal text-on-surface-variant ml-1.5">条 · 今日检测</span></div>
+        </div>
+        <!-- 状态卡-行为分析 -->
+        <div class="bg-surface rounded-lg shadow-card p-5">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <i data-lucide="brain" class="w-5 h-5 text-primary"></i>
+            </div>
+            <span class="engine-badge inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>运行中
+            </span>
+          </div>
+          <div class="mt-4 text-xs text-on-surface-variant">行为分析</div>
+          <div class="mt-1 text-2xl font-bold text-on-surface leading-none">88%<span class="text-xs font-normal text-on-surface-variant ml-1.5">置信度均值</span></div>
+        </div>
+        <!-- 状态卡-自动执行 -->
+        <div class="bg-surface rounded-lg shadow-card p-5">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <i data-lucide="gavel" class="w-5 h-5 text-primary"></i>
+            </div>
+            <span class="engine-badge inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>运行中
+            </span>
+          </div>
+          <div class="mt-4 text-xs text-on-surface-variant">自动执行</div>
+          <div class="mt-1 text-2xl font-bold text-on-surface leading-none">5<span class="text-xs font-normal text-on-surface-variant ml-1.5">次 · 今日判罚</span></div>
+        </div>
+      </div>
+
+      <!-- 左右两栏（左 2/3 右 1/3） -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-6 items-start">
+        <!-- 左栏：自动判罚日志 -->
+        <div class="xl:col-span-2 bg-surface rounded-lg shadow-card overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="scroll-text" class="w-4 h-4 text-primary"></i>
+              <h2 class="text-base font-semibold text-on-surface">自动判罚日志</h2>
+            </div>
+            <span class="text-xs text-on-surface-variant">今日 5 次自动判罚 · 点击行查看决策上下文</span>
+          </div>
+          <div class="overflow-x-auto">
+            <div class="min-w-[820px]">
+              <!-- 表头 -->
+              <div class="grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 px-5 py-3 bg-surface-container text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+                <span>时间</span><span>用户</span><span>触发规则</span><span>检测置信度</span><span>执行动作</span><span>状态</span><span class="text-right">操作</span>
+              </div>
+              <div id="log-list" class="divide-y divide-outline-variant/50">
+                <!-- 判罚日志-记录1：风险评分达标，已生效 -->
+                <div class="log-row grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250114-005">
+                  <div class="text-sm text-on-surface">14:32:08</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">暗</div>
+                    <span class="text-sm font-medium text-on-surface truncate">暗影行者</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">风险评分 ≥ 90</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-error" style="width:92%"></div></div>
+                    <span class="text-xs font-semibold text-error w-8 text-right">92%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error">限制发帖 6 小时</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">已生效</span></div>
+                  <div class="text-right"><button class="btn-revoke text-xs font-medium text-error hover:underline">撤销</button></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">RISK-SCORE-HIGH</span> · 触发信号：1 小时内连续发布 6 条含推广链接帖子，风险分 60 → 92 · 置信度 92% ≥ 门槛 80% · 依据 medium 标准档执行「限制发帖 6 小时」 · 站内通知已送达 · 编号 P-20250114-005</p>
+                </div>
+                <!-- 判罚日志-记录2：同 IP 批量注册，已生效 -->
+                <div class="log-row grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250114-004">
+                  <div class="text-sm text-on-surface">14:18:45</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">凌</div>
+                    <span class="text-sm font-medium text-on-surface truncate">凌晨四点半</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">同 IP 批量注册</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-warning" style="width:87%"></div></div>
+                    <span class="text-xs font-semibold text-warning w-8 text-right">87%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error">限制点赞 24 小时</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">已生效</span></div>
+                  <div class="text-right"><button class="btn-revoke text-xs font-medium text-error hover:underline">撤销</button></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">IP-BATCH-REG</span> · 触发信号：24 小时内同 /24 网段注册 8 个账号，注册行为指纹一致 · 置信度 87% ≥ 门槛 80% · 依据 high 标准档执行「限制点赞 24 小时」 · 站内通知已送达 · 编号 P-20250114-004</p>
+                </div>
+                <!-- 判罚日志-记录3：AI 生成内容命中，已撤销（低透明度） -->
+                <div class="log-row opacity-60 grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250114-003">
+                  <div class="text-sm text-on-surface">13:55:12</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">夜</div>
+                    <span class="text-sm font-medium text-on-surface truncate">夜色温柔</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">AI 生成内容命中</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-warning" style="width:81%"></div></div>
+                    <span class="text-xs font-semibold text-warning w-8 text-right">81%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">警告通知</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant/60 line-through">已撤销</span></div>
+                  <div class="text-right"><span class="text-xs text-on-surface-variant/40">—</span></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">AI-CONTENT-CHECK</span> · 触发信号：长文 AI 生成概率 81% · 置信度 81% ≥ 门槛 80% · 依据 low 标准档执行「警告通知」 · 管理员「小初」于 13:58 复核撤销（原创长文误报） · 编号 P-20250114-003</p>
+                </div>
+                <!-- 判罚日志-记录4：广告关键词命中，待复核 -->
+                <div class="log-row grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250114-002">
+                  <div class="text-sm text-on-surface">13:41:37</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">摸</div>
+                    <span class="text-sm font-medium text-on-surface truncate">摸鱼大师</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">广告关键词命中</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-error" style="width:95%"></div></div>
+                    <span class="text-xs font-semibold text-error w-8 text-right">95%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error">限制评论 24 小时</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">待复核</span></div>
+                  <div class="text-right"><span class="text-xs text-on-surface-variant/40">—</span></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">AD-KEYWORD-HIT</span> · 触发信号：评论命中「代充/低价/刷单」关键词组合 3 次 · 置信度 95% ≥ 门槛 80% · 依据 high 标准档执行「限制评论 24 小时」 · 因 critical 关联事件转人工复核 · 编号 P-20250114-002</p>
+                </div>
+                <!-- 判罚日志-记录5：速率超限，已生效 -->
+                <div class="log-row grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250114-001">
+                  <div class="text-sm text-on-surface">13:20:03</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">疾</div>
+                    <span class="text-sm font-medium text-on-surface truncate">疾风剑豪</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">速率超限（发帖）</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-warning" style="width:84%"></div></div>
+                    <span class="text-xs font-semibold text-warning w-8 text-right">84%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error">限制发帖 6 小时</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">已生效</span></div>
+                  <div class="text-right"><button class="btn-revoke text-xs font-medium text-error hover:underline">撤销</button></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">RATE-LIMIT-POST</span> · 触发信号：10 分钟窗口内发帖 12 次（阈值 5 次） · 置信度 84% ≥ 门槛 80% · 依据 medium 标准档执行「限制发帖 6 小时」 · 站内通知已送达 · 编号 P-20250114-001</p>
+                </div>
+                <!-- 判罚日志-记录6：黑名单设备指纹，待复核 -->
+                <div class="log-row grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250113-018">
+                  <div class="text-sm text-on-surface">12:58:41</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">月</div>
+                    <span class="text-sm font-medium text-on-surface truncate">月下独酌</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">黑名单设备指纹</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-error" style="width:98%"></div></div>
+                    <span class="text-xs font-semibold text-error w-8 text-right">98%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error font-semibold">全功能限制 7 天</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">待复核</span></div>
+                  <div class="text-right"><span class="text-xs text-on-surface-variant/40">—</span></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">BLACKLIST-FINGERPRINT</span> · 触发信号：登录设备指纹命中黑名单条目 BL-0342（历史封禁设备） · 置信度 98% ≥ 门槛 80% · 依据 critical 标准档执行「全功能限制 7 天」并转人工复核 · 编号 P-20250113-018</p>
+                </div>
+                <!-- 判罚日志-记录7：行为异常互刷点赞，已生效 -->
+                <div class="log-row grid grid-cols-[92px_124px_150px_128px_142px_76px_60px] gap-2 items-center px-5 py-3 hover:bg-surface-container/50 transition-colors cursor-pointer" data-id="P-20250113-017">
+                  <div class="text-sm text-on-surface">12:36:19</div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-semibold shrink-0">码</div>
+                    <span class="text-sm font-medium text-on-surface truncate">代码搬运工</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant">行为异常-互刷点赞</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-warning" style="width:83%"></div></div>
+                    <span class="text-xs font-semibold text-warning w-8 text-right">83%</span>
+                  </div>
+                  <div><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">警告通知</span></div>
+                  <div class="cell-status"><span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">已生效</span></div>
+                  <div class="text-right"><button class="btn-revoke text-xs font-medium text-error hover:underline">撤销</button></div>
+                </div>
+                <div class="hidden log-detail px-5 py-3 bg-surface-container/40 border-t border-outline-variant/30">
+                  <p class="text-xs text-on-surface-variant leading-relaxed">规则 <span class="text-primary font-medium">BEHAVIOR-MUTUAL-LIKE</span> · 触发信号：与 3 个固定账号形成稳定互赞闭环，行为间隔标准差异常 · 置信度 83% ≥ 门槛 80% · 依据 low 标准档执行「警告通知」 · 站内通知已送达 · 编号 P-20250113-017</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右栏：人工复核队列 + 今日拦截统计 -->
+        <div class="space-y-4">
+          <!-- 人工复核队列 -->
+          <div class="bg-surface rounded-lg shadow-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4 text-primary"></i>
+                <h2 class="text-base font-semibold text-on-surface">人工复核队列</h2>
+              </div>
+              <span id="review-count" class="inline-flex items-center px-2 py-0.5 rounded-full bg-error/15 text-error text-xs font-bold">3 待处理</span>
+            </div>
+            <div id="review-list" class="mt-4 space-y-3">
+              <!-- 复核-条目1：同 IP 养号矩阵 -->
+              <div class="review-item rounded-lg bg-surface-container p-3 border-l-2 border-error">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-on-surface">暗夜猫娘</span>
+                  <span class="inline-flex items-center gap-1 text-xs text-on-surface-variant"><i data-lucide="clock" class="w-3 h-3"></i>等待 2 小时</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">同 IP 10 账号互相关注，疑似养号矩阵 · <span class="text-error font-medium">critical</span></p>
+                <div class="flex gap-2 mt-3">
+                  <button class="btn-review bg-primary text-on-primary border-none px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all" data-uid="u-10241">立即处理</button>
+                  <button class="btn-ignore bg-surface-container-high text-on-surface-variant border-none px-3 py-1.5 rounded-md text-xs font-medium hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                </div>
+              </div>
+              <!-- 复核-条目2：广告帖轰炸 -->
+              <div class="review-item rounded-lg bg-surface-container p-3 border-l-2 border-error">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-on-surface">星河漫游</span>
+                  <span class="inline-flex items-center gap-1 text-xs text-on-surface-variant"><i data-lucide="clock" class="w-3 h-3"></i>等待 40 分钟</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">24 小时发布 120 条广告帖，命中 8 条规则 · <span class="text-error font-medium">critical</span></p>
+                <div class="flex gap-2 mt-3">
+                  <button class="btn-review bg-primary text-on-primary border-none px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all" data-uid="u-20387">立即处理</button>
+                  <button class="btn-ignore bg-surface-container-high text-on-surface-variant border-none px-3 py-1.5 rounded-md text-xs font-medium hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                </div>
+              </div>
+              <!-- 复核-条目3：兑换码爆破 -->
+              <div class="review-item rounded-lg bg-surface-container p-3 border-l-2 border-error">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-on-surface">灰烬使徒</span>
+                  <span class="inline-flex items-center gap-1 text-xs text-on-surface-variant"><i data-lucide="clock" class="w-3 h-3"></i>等待 15 分钟</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">兑换码爆破尝试 32 次，检测置信度 97% · <span class="text-error font-medium">critical</span></p>
+                <div class="flex gap-2 mt-3">
+                  <button class="btn-review bg-primary text-on-primary border-none px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all" data-uid="u-30755">立即处理</button>
+                  <button class="btn-ignore bg-surface-container-high text-on-surface-variant border-none px-3 py-1.5 rounded-md text-xs font-medium hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                </div>
+              </div>
+              <!-- 复核队列空态（全部处理后显示） -->
+              <div id="review-empty" class="hidden rounded-lg bg-surface-container/60 p-4 text-center">
+                <p class="text-xs text-on-surface-variant">复核队列已清空，引擎持续监控中</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 今日拦截统计 -->
+          <div class="bg-surface rounded-lg shadow-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-primary"></i>
+                <h2 class="text-base font-semibold text-on-surface">今日拦截统计</h2>
+              </div>
+              <span class="text-xs text-on-surface-variant">共 47 次</span>
+            </div>
+            <div class="mt-4 space-y-3">
+              <!-- 拦截统计-内容违规 -->
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-on-surface-variant">内容违规</span>
+                  <span class="font-semibold text-on-surface">3 次</span>
+                </div>
+                <div class="mt-1.5 h-1.5 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-error" style="width:10%"></div>
+                </div>
+              </div>
+              <!-- 拦截统计-速率超限 -->
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-on-surface-variant">速率超限</span>
+                  <span class="font-semibold text-on-surface">31 次</span>
+                </div>
+                <div class="mt-1.5 h-1.5 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width:100%"></div>
+                </div>
+              </div>
+              <!-- 拦截统计-行为异常 -->
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-on-surface-variant">行为异常</span>
+                  <span class="font-semibold text-on-surface">2 次</span>
+                </div>
+                <div class="mt-1.5 h-1.5 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width:6%"></div>
+                </div>
+              </div>
+              <!-- 拦截统计-黑名单命中 -->
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-on-surface-variant">黑名单命中</span>
+                  <span class="font-semibold text-on-surface">11 次</span>
+                </div>
+                <div class="mt-1.5 h-1.5 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-error/70" style="width:35%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部说明条：自动判罚流水线示意（6 步横向流程） -->
+      <div class="bg-surface rounded-lg shadow-card px-5 py-4 mt-6">
+        <div class="flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-primary"></i>
+          <span class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">自动判罚流水线 · 全程无人工介入（critical 事件除外）</span>
+        </div>
+        <div class="flex items-center flex-wrap gap-y-3 mt-3">
+          <!-- 流水线-步骤1 信号采集 -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><i data-lucide="radio" class="w-3 h-3"></i></span>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-on-surface">信号采集</div>
+              <div class="text-[10px] text-on-surface-variant">全站埋点接入</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-on-surface-variant/40 mx-2"></i>
+          <!-- 流水线-步骤2 风险评分 -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><i data-lucide="gauge" class="w-3 h-3"></i></span>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-on-surface">风险评分</div>
+              <div class="text-[10px] text-on-surface-variant">五维模型打分</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-on-surface-variant/40 mx-2"></i>
+          <!-- 流水线-步骤3 置信度门槛 -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><i data-lucide="crosshair" class="w-3 h-3"></i></span>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-on-surface">置信度门槛</div>
+              <div class="text-[10px] text-on-surface-variant">≥ 80% 自动执行</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-on-surface-variant/40 mx-2"></i>
+          <!-- 流水线-步骤4 自动处罚 -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><i data-lucide="gavel" class="w-3 h-3"></i></span>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-on-surface">自动处罚</div>
+              <div class="text-[10px] text-on-surface-variant">按等级标准档</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-on-surface-variant/40 mx-2"></i>
+          <!-- 流水线-步骤5 站内通知 -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><i data-lucide="bell" class="w-3 h-3"></i></span>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-on-surface">站内通知</div>
+              <div class="text-[10px] text-on-surface-variant">原因与到期时间</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-on-surface-variant/40 mx-2"></i>
+          <!-- 流水线-步骤6 人工复核 -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-3 h-3"></i></span>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-on-surface">人工复核</div>
+              <div class="text-[10px] text-on-surface-variant">critical 转人工</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- @main-content:end -->
+  </div>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <!-- 关闭引擎二次确认弹窗 -->
+  <div id="modal-stop-engine" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-surface rounded-xl shadow-dialog max-w-md w-full p-6">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-warning"></i>
+        <h3 class="text-base font-semibold text-on-surface">关闭自动判罚引擎</h3>
+      </div>
+      <p class="text-sm text-on-surface-variant mt-2 leading-relaxed">关闭后引擎将停止全部自动判罚，仅记录告警事件供人工查看；已生效的处罚不受影响。确认关闭？</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-cancel-stop" class="bg-surface-container text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">取消</button>
+        <button id="btn-confirm-stop" class="bg-error text-on-surface border-none px-4 py-2 rounded-md text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all">确认关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $(function () {
+      var engineOn = true;
+
+      // 同步 4 张状态卡的运行徽章
+      function setEngineBadges(on) {
+        $('.engine-badge').each(function () {
+          if (on) {
+            $(this).attr('class', 'engine-badge inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium');
+            $(this).html('<span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>运行中');
+          } else {
+            $(this).attr('class', 'engine-badge inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium');
+            $(this).html('<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant/60"></span>已暂停');
+          }
+        });
+      }
+
+      // 切换总开关视觉状态
+      function setSwitch(on) {
+        engineOn = on;
+        var $btn = $('#switch-engine');
+        var $knob = $('#switch-engine-knob');
+        if (on) {
+          $btn.attr('aria-checked', 'true').removeClass('bg-outline').addClass('bg-primary');
+          $knob.removeClass('left-0.5').addClass('left-[1.375rem]');
+        } else {
+          $btn.attr('aria-checked', 'false').removeClass('bg-primary').addClass('bg-outline');
+          $knob.removeClass('left-[1.375rem]').addClass('left-0.5');
+        }
+        setEngineBadges(on);
+      }
+
+      // 引擎总开关：开启→关闭需二次确认；关闭→开启直接生效
+      $('#switch-engine').on('click', function () {
+        if (engineOn) {
+          $('#modal-stop-engine').removeClass('hidden').addClass('flex');
+        } else {
+          setSwitch(true);
+          console.log('自动判罚引擎已开启');
+        }
+      });
+      $('#btn-cancel-stop').on('click', function () {
+        $('#modal-stop-engine').addClass('hidden').removeClass('flex');
+      });
+      $('#btn-confirm-stop').on('click', function () {
+        $('#modal-stop-engine').addClass('hidden').removeClass('flex');
+        setSwitch(false);
+        console.log('自动判罚引擎已关闭，仅记录告警事件');
+      });
+      // 点击遮罩关闭弹窗
+      $('#modal-stop-engine').on('click', function (e) {
+        if (e.target === this) $(this).addClass('hidden').removeClass('flex');
+      });
+
+      // 判罚日志：点击行展开/收起完整决策上下文
+      $('#log-list').on('click', '.log-row', function () {
+        $(this).next('.log-detail').toggleClass('hidden');
+      });
+
+      // 撤销自动判罚：仅已生效行显示该按钮，点击后状态改为已撤销并移除按钮
+      $('#log-list').on('click', '.btn-revoke', function (e) {
+        e.stopPropagation();
+        var $row = $(this).closest('.log-row');
+        $row.find('.cell-status').html('<span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container-high text-on-surface-variant/60 line-through">已撤销</span>');
+        $(this).replaceWith('<span class="text-xs text-on-surface-variant/40">—</span>');
+        $row.addClass('opacity-60');
+        console.log('撤销自动判罚:', $row.data('id'));
+      });
+
+      // 人工复核：立即处理 → 跳转处罚中心并预填该用户
+      $('.btn-review').on('click', function () {
+        window.location.href = 'aegis-admin-punishments.html?user_id=' + $(this).data('uid');
+      });
+
+      // 人工复核：忽略 → 从队列移除该条目并更新计数
+      function refreshReviewCount() {
+        var n = $('#review-list .review-item').length;
+        $('#review-count').text(n + ' 待处理');
+        if (n === 0) {
+          $('#review-count').attr('class', 'inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold');
+          $('#review-empty').removeClass('hidden');
+        }
+      }
+      $('.btn-ignore').on('click', function () {
+        $(this).closest('.review-item').remove();
+        refreshReviewCount();
+        console.log('已忽略复核条目，仅记录告警事件');
+      });
+    });
+  </script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

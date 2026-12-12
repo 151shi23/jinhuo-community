@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色：烬火橙（暗夜余烬） === */
+      --color-primary:              #F97316;
+      --color-primary-container:    #7C2D12;
+      --color-on-primary:           #201207;
+      /* === 背景 / 表面（中性冷调深色阶梯） === */
+      --color-background:                 #1C1E22;
+      --color-surface-container-lowest:   #17181C;
+      --color-surface:                    #22242A;
+      --color-surface-container:          #26282F;
+      --color-surface-container-high:     #2C2E36;
+      --color-surface-container-highest:  #33363F;
+      /* === 文字 === */
+      --color-on-surface:           #E7E9EE;
+      --color-on-surface-variant:   #9BA1AD;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #3A3D46;
+      --color-outline-variant:  #2A2D34;
+      /* === 圆角 === */
+      --radius-sm:   0.375rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   1rem;
+      --radius-2xl:  1.25rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题加重） === */
+      --shadow-card:   0 2px 8px rgba(0,0,0,0.35);
+      --shadow-float:  0 10px 25px rgba(0,0,0,0.45);
+      --shadow-dialog: 0 25px 50px rgba(0,0,0,0.55);
+      --shadow-glow:   0 0 20px rgba(249,115,22,0.35);
+      /* === 字体 === */
+      --font-sans: "Noto Sans SC", system-ui, sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23f3f4f6"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%239ca3af" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="relative bg-surface/90 backdrop-blur sticky top-0 z-40 h-16 flex items-center justify-between px-4 md:px-6 border-b border-outline-variant/20">
+    <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
+      <a href="games.html" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center shadow-glow">
+          <i data-lucide="flame" class="w-5 h-5 text-on-primary"></i>
+        </span>
+        <span class="font-bold text-lg tracking-wide">烬火游戏</span>
+      </a>
+      <!-- 桌面端导航 -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="games.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-primary bg-primary/10" aria-current="page">
+          <i data-lucide="gamepad" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>游戏中心
+        </a>
+        <a href="workshop.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="hammer" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>创作工坊
+        </a>
+        <a href="admin-games.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>审核中心
+        </a>
+      </nav>
+      <div class="hidden md:flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container">
+          <i data-lucide="coins" class="w-4 h-4 text-warning"></i>
+          <span class="text-sm font-semibold text-warning">1,280</span>
+          <span class="text-xs text-on-surface-variant">火币</span>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-surface" title="小初">初</div>
+      </div>
+      <!-- 移动端汉堡按钮 -->
+      <button id="btn-mobile-nav" class="md:hidden w-10 h-10 rounded-md bg-surface-container flex items-center justify-center text-on-surface" aria-label="打开菜单">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <!-- 移动端抽屉菜单 -->
+    <div id="nav-mobile-drawer" class="hidden md:hidden absolute top-16 left-0 right-0 bg-surface border-b border-outline-variant/30 shadow-float">
+      <nav class="flex flex-col p-4 gap-1">
+        <a href="games.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-primary bg-primary/10" aria-current="page">
+          <i data-lucide="gamepad" class="w-4 h-4"></i>游戏中心
+        </a>
+        <a href="workshop.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="hammer" class="w-4 h-4"></i>创作工坊
+        </a>
+        <a href="admin-games.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>审核中心
+        </a>
+      </nav>
+      <div class="flex items-center justify-between px-4 pb-4">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container">
+          <i data-lucide="coins" class="w-4 h-4 text-warning"></i>
+          <span class="text-sm font-semibold text-warning">1,280</span>
+          <span class="text-xs text-on-surface-variant">火币</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-on-surface-variant">小初</span>
+          <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-surface text-sm" title="小初">初</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <main class="max-w-7xl mx-auto w-full px-4 md:px-6 py-5 md:py-8 min-h-[calc(100vh-4rem)]">
+    <!-- @main-content:start -->
+
+    <!-- ===== 顶部 banner：大封面图 + 左下角信息叠加 ===== -->
+    <section class="relative rounded-xl overflow-hidden shadow-card bg-surface-container-lowest">
+      <div class="aspect-[16/6] md:aspect-[16/5] w-full">
+        <img src="https://picsum.photos/seed/ember-snake-hero/1600/600" alt="烬火贪吃蛇游戏主视觉封面，余烬荧光蛇身蜿蜒穿行" data-category="游戏娱乐" class="w-full h-full object-cover" />
+      </div>
+      <!-- 底部信息渐变遮罩（提升文字可读性） -->
+      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" aria-hidden="true"></div>
+      <!-- 左下角信息叠加 -->
+      <div class="absolute bottom-0 left-0 right-0 p-4 md:p-6">
+        <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide">烬火贪吃蛇</h1>
+        <!-- 徽章行：官方 / 休闲 / 单机 -->
+        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-primary text-on-primary">
+            <i data-lucide="badge-check" class="w-3 h-3"></i>官方
+          </span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-white/15 text-white backdrop-blur-sm">休闲</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-white/15 text-white backdrop-blur-sm">单机</span>
+        </div>
+        <!-- 元信息：游玩 / 收藏 / 上架时间（收藏数随收藏按钮联动） -->
+        <p class="text-xs md:text-sm text-white/70 mt-2">
+          12.4k 游玩 · <span id="fav-count">856</span> 收藏 · 上架于 2026-09-01
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== 操作条：开始游戏 + 收藏/分享/举报 ===== -->
+    <section class="mt-5 md:mt-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- 大号主按钮：开始游戏（跳转对局页） -->
+        <a id="btn-start-game" href="game-play.html" class="bg-primary text-on-primary px-6 md:px-8 py-2.5 md:py-3 rounded-md text-sm md:text-base font-bold shadow-glow hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-2">
+          <i data-lucide="play" class="w-4 h-4 md:w-5 md:h-5"></i>开始游戏
+        </a>
+        <!-- 次级图标按钮：收藏（点击变实心红） -->
+        <button id="btn-favorite" class="w-10 h-10 md:w-11 md:h-11 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-[0.95] transition-all" title="收藏游戏" aria-label="收藏游戏">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+        </button>
+        <!-- 次级图标按钮：分享 -->
+        <button id="btn-share" class="w-10 h-10 md:w-11 md:h-11 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-[0.95] transition-all" title="分享游戏" aria-label="分享游戏">
+          <i data-lucide="share-2" class="w-5 h-5"></i>
+        </button>
+        <!-- 次级图标按钮：举报 -->
+        <button id="btn-report" class="w-10 h-10 md:w-11 md:h-11 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-[0.95] transition-all" title="举报游戏" aria-label="举报游戏">
+          <i data-lucide="flag" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <!-- 付费流程 mock 提示条 -->
+      <p class="mt-3 bg-surface-container rounded-md px-3.5 md:px-4 py-2.5 text-xs md:text-sm text-on-surface-variant flex items-start gap-2 leading-relaxed">
+        <i data-lucide="info" class="w-4 h-4 text-warning shrink-0 mt-0.5"></i>
+        <span>付费游戏流程示例：未购玩家点击开始会弹出火币购买引导，购买后直接进入</span>
+      </p>
+    </section>
+
+    <!-- ===== 主体：左栏 Tab 内容区 + 右栏信息卡 ===== -->
+    <section class="mt-6 md:mt-8 grid lg:grid-cols-3 gap-6">
+
+      <!-- 左栏（桌面占 2/3，移动端堆叠在上） -->
+      <div class="lg:col-span-2 min-w-0">
+
+        <!-- Tab 导航：移动端可横滑（overflow-x-auto） -->
+        <div id="detail-tabs" role="tablist" class="border-b border-outline-variant/20 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+          <div class="flex gap-1 min-w-max">
+            <button id="tab-btn-intro" data-tab="intro" role="tab" aria-selected="true" class="tab-btn shrink-0 px-3 md:px-4 py-2.5 text-sm font-medium border-b-2 text-primary border-primary transition-colors">简介</button>
+            <button id="tab-btn-changelog" data-tab="changelog" role="tab" aria-selected="false" class="tab-btn shrink-0 px-3 md:px-4 py-2.5 text-sm font-medium border-b-2 text-on-surface-variant border-transparent hover:text-on-surface transition-colors">更新日志</button>
+            <button id="tab-btn-comments" data-tab="comments" role="tab" aria-selected="false" class="tab-btn shrink-0 px-3 md:px-4 py-2.5 text-sm font-medium border-b-2 text-on-surface-variant border-transparent hover:text-on-surface transition-colors">评论<span class="text-xs ml-0.5">(12)</span></button>
+            <button id="tab-btn-shop" data-tab="shop" role="tab" aria-selected="false" class="tab-btn shrink-0 px-3 md:px-4 py-2.5 text-sm font-medium border-b-2 text-on-surface-variant border-transparent hover:text-on-surface transition-colors">道具商店<span class="text-xs ml-0.5">(3)</span></button>
+          </div>
+        </div>
+
+        <!-- Tab 面板：简介 -->
+        <div id="tab-panel-intro" role="tabpanel" class="pt-5 space-y-4">
+          <p class="text-sm md:text-[15px] text-on-surface leading-relaxed">《烬火贪吃蛇》是烬火工坊出品的一款经典休闲单机游戏。在延续街机时代贪吃蛇核心手感的基础上，加入了余烬荧光的美术风格与动态难度曲线：蛇身拖曳出点点火星，随着长度增长，棋盘上的萤火会越来越密，节奏也随之加速，让每一局都紧凑而刺激。</p>
+          <p class="text-sm md:text-[15px] text-on-surface leading-relaxed">游戏完全免费，内置三套模式与每周更新的主题皮肤。无论你想用五分钟通勤时间刷一把经典模式，还是想在无尽模式里冲击全网榜单，烬火贪吃蛇都能即刻开局、随手可玩。</p>
+
+          <!-- 游戏特性列表 -->
+          <div class="bg-surface rounded-lg shadow-card p-4 md:p-5">
+            <h3 class="text-sm md:text-base font-semibold">游戏特性</h3>
+            <ul class="mt-3 space-y-2.5">
+              <!-- 特性-经典模式 -->
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-primary shrink-0 mt-0.5"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant leading-relaxed"><b class="text-on-surface font-semibold">经典模式：</b>还原街机手感，吃萤火增长身长，撞墙即终局</span>
+              </li>
+              <!-- 特性-无尽模式 -->
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-primary shrink-0 mt-0.5"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant leading-relaxed"><b class="text-on-surface font-semibold">无尽模式：</b>穿墙传送 + 动态提速，挑战个人极限得分</span>
+              </li>
+              <!-- 特性-每周词包 -->
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-primary shrink-0 mt-0.5"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant leading-relaxed"><b class="text-on-surface font-semibold">每周词包：</b>每周五更新主题皮肤，收集限定火星尾巴</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 操作说明卡 -->
+          <div class="bg-surface rounded-lg shadow-card p-4 md:p-5">
+            <h3 class="text-sm md:text-base font-semibold">操作说明</h3>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- 操作说明-转向 -->
+              <div class="bg-surface-container rounded-md px-3 py-2.5 flex items-center gap-2.5">
+                <i data-lucide="keyboard" class="w-4 h-4 text-on-surface-variant shrink-0"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant">方向键 / WASD 控制转向</span>
+              </div>
+              <!-- 操作说明-暂停 -->
+              <div class="bg-surface-container rounded-md px-3 py-2.5 flex items-center gap-2.5">
+                <i data-lucide="pause" class="w-4 h-4 text-on-surface-variant shrink-0"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant">空格键暂停 / 继续</span>
+              </div>
+              <!-- 操作说明-得分 -->
+              <div class="bg-surface-container rounded-md px-3 py-2.5 flex items-center gap-2.5">
+                <i data-lucide="flame" class="w-4 h-4 text-on-surface-variant shrink-0"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant">吃掉萤火增长身长并获得分数</span>
+              </div>
+              <!-- 操作说明-终局 -->
+              <div class="bg-surface-container rounded-md px-3 py-2.5 flex items-center gap-2.5">
+                <i data-lucide="skull" class="w-4 h-4 text-on-surface-variant shrink-0"></i>
+                <span class="text-xs md:text-sm text-on-surface-variant">撞墙或咬到自己即结束一局</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 面板：更新日志 -->
+        <div id="tab-panel-changelog" role="tabpanel" class="pt-5 hidden">
+          <div class="space-y-6">
+            <!-- 版本-v1.2 -->
+            <div class="relative pl-6 border-l-2 border-outline-variant/30">
+              <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-primary shadow-glow" aria-hidden="true"></span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm md:text-base font-bold">v1.2</span>
+                <span class="text-xs text-on-surface-variant">2026-09-18</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success">当前版本</span>
+              </div>
+              <ul class="mt-2.5 space-y-1.5">
+                <li class="text-xs md:text-sm text-on-surface-variant leading-relaxed flex gap-2"><span class="text-primary shrink-0">·</span>新增「每周词包」玩法，本周主题为「炭火营地」</li>
+                <li class="text-xs md:text-sm text-on-surface-variant leading-relaxed flex gap-2"><span class="text-primary shrink-0">·</span>无尽模式新增穿墙传送机制，排行榜按周重置</li>
+                <li class="text-xs md:text-sm text-on-surface-variant leading-relaxed flex gap-2"><span class="text-primary shrink-0">·</span>修复部分机型方向键连按导致的转向丢失问题</li>
+              </ul>
+            </div>
+            <!-- 版本-v1.1 -->
+            <div class="relative pl-6 border-l-2 border-outline-variant/30 pb-1">
+              <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-surface-container-highest border border-outline-variant/40" aria-hidden="true"></span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm md:text-base font-bold">v1.1</span>
+                <span class="text-xs text-on-surface-variant">2026-09-05</span>
+              </div>
+              <ul class="mt-2.5 space-y-1.5">
+                <li class="text-xs md:text-sm text-on-surface-variant leading-relaxed flex gap-2"><span class="text-on-surface-variant/50 shrink-0">·</span>上线无尽模式与本地最高分记录</li>
+                <li class="text-xs md:text-sm text-on-surface-variant leading-relaxed flex gap-2"><span class="text-on-surface-variant/50 shrink-0">·</span>优化移动端虚拟摇杆灵敏度</li>
+                <li class="text-xs md:text-sm text-on-surface-variant leading-relaxed flex gap-2"><span class="text-on-surface-variant/50 shrink-0">·</span>全新余烬配色界面与 8-bit 音效包</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 面板：评论 -->
+        <div id="tab-panel-comments" role="tabpanel" class="pt-5 hidden">
+          <div class="space-y-3">
+            <!-- 评论-评论1：灰烬行者 -->
+            <div class="bg-surface rounded-lg shadow-card p-4">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center font-bold text-sm shrink-0" title="灰烬行者">灰</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-sm font-semibold">灰烬行者</span>
+                    <span class="text-xs text-on-surface-variant">3 天前</span>
+                  </div>
+                  <div class="flex gap-0.5 mt-1" aria-label="评分 5 星">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                  </div>
+                  <p class="text-xs md:text-sm text-on-surface-variant mt-1.5 leading-relaxed">操作手感比预想顺滑，火星拖尾特效很带感。无尽模式卡在 890 分了，冲榜去了。</p>
+                </div>
+              </div>
+            </div>
+            <!-- 评论-评论2：夜跑的猫 -->
+            <div class="bg-surface rounded-lg shadow-card p-4">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-sm shrink-0" title="夜跑的猫">夜</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-sm font-semibold">夜跑的猫</span>
+                    <span class="text-xs text-on-surface-variant">5 天前</span>
+                  </div>
+                  <div class="flex gap-0.5 mt-1" aria-label="评分 4 星">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 text-outline-variant/50"></i>
+                  </div>
+                  <p class="text-xs md:text-sm text-on-surface-variant mt-1.5 leading-relaxed">每周词包更新很勤，主题皮肤也都挺好看。希望后续能加个双人同屏模式，扣一星等更新。</p>
+                </div>
+              </div>
+            </div>
+            <!-- 评论-评论3：炭火烤串 -->
+            <div class="bg-surface rounded-lg shadow-card p-4">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-sm shrink-0" title="炭火烤串">炭</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-sm font-semibold">炭火烤串</span>
+                    <span class="text-xs text-on-surface-variant">1 周前</span>
+                  </div>
+                  <div class="flex gap-0.5 mt-1" aria-label="评分 5 星">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-warning"></i>
+                  </div>
+                  <p class="text-xs md:text-sm text-on-surface-variant mt-1.5 leading-relaxed">经典模式还原度很高，配上这个余烬配色真的很有氛围感，音效也恰到好处，已收藏。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 评论输入区（当前用户：小初） -->
+          <div class="mt-4 bg-surface rounded-lg shadow-card p-4">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center font-bold text-sm shrink-0" title="小初">初</div>
+              <div class="flex-1 min-w-0">
+                <textarea id="comment-input" rows="2" placeholder="写下你的游玩感受…" class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-xs md:text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors resize-none"></textarea>
+                <div class="flex justify-end mt-2">
+                  <button id="btn-publish-comment" class="bg-primary text-on-primary px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-1.5">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>发布
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 面板：道具商店 -->
+        <div id="tab-panel-shop" role="tabpanel" class="pt-5 hidden">
+          <!-- 置灰提示条：内购未开放 -->
+          <div class="bg-surface-container rounded-md px-3.5 md:px-4 py-2.5 flex items-center gap-2 text-xs md:text-sm text-on-surface-variant/70">
+            <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+            <span>内购功能第 2 期开放，以下道具为展示示例</span>
+          </div>
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- 道具卡-道具1：幽灵护盾 -->
+            <div class="bg-surface rounded-lg shadow-card p-4 flex flex-col">
+              <span class="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+                <i data-lucide="shield" class="w-5 h-5 text-primary"></i>
+              </span>
+              <h4 class="text-sm font-semibold mt-3">幽灵护盾</h4>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed flex-1">开局获得 1 次撞墙免死保护，自动穿过墙体继续前行。</p>
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-sm font-bold text-warning"><i data-lucide="coins" class="w-3.5 h-3.5"></i>120</span>
+                <button id="btn-buy-item-1" class="btn-buy bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all">购买</button>
+              </div>
+            </div>
+            <!-- 道具卡-道具2：双倍得分 -->
+            <div class="bg-surface rounded-lg shadow-card p-4 flex flex-col">
+              <span class="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+                <i data-lucide="zap" class="w-5 h-5 text-primary"></i>
+              </span>
+              <h4 class="text-sm font-semibold mt-3">双倍得分</h4>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed flex-1">单局限时 30 秒内所有得分翻倍，冲榜神器。</p>
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-sm font-bold text-warning"><i data-lucide="coins" class="w-3.5 h-3.5"></i>80</span>
+                <button id="btn-buy-item-2" class="btn-buy bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all">购买</button>
+              </div>
+            </div>
+            <!-- 道具卡-道具3：减速怀表 -->
+            <div class="bg-surface rounded-lg shadow-card p-4 flex flex-col">
+              <span class="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+                <i data-lucide="hourglass" class="w-5 h-5 text-primary"></i>
+              </span>
+              <h4 class="text-sm font-semibold mt-3">减速怀表</h4>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed flex-1">使用后 10 秒内蛇速降低 30%，应对高难度提速。</p>
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-sm font-bold text-warning"><i data-lucide="coins" class="w-3.5 h-3.5"></i>60</span>
+                <button id="btn-buy-item-3" class="btn-buy bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all">购买</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 右栏（桌面占 1/3，移动端整体堆叠在左栏下方） -->
+      <aside class="space-y-6 min-w-0">
+
+        <!-- 作者卡 -->
+        <div class="bg-surface rounded-lg shadow-card p-4 md:p-5">
+          <h3 class="text-sm md:text-base font-semibold">开发者</h3>
+          <div class="mt-3 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-primary-container flex items-center justify-center font-bold text-lg shrink-0" title="烬火工坊">初</div>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">烬火工坊</p>
+              <p class="text-xs text-on-surface-variant">已发布 3 款游戏</p>
+            </div>
+          </div>
+          <p class="text-xs md:text-sm text-on-surface-variant mt-3 leading-relaxed">专注轻量级休闲游戏开发，用余烬般的微光点亮碎片时间。</p>
+          <div class="mt-4 flex gap-2">
+            <button id="btn-author-home" class="flex-1 bg-surface-container text-on-surface px-3 py-2 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">查看主页</button>
+            <button id="btn-follow" class="flex-1 bg-primary text-on-primary px-3 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">关注</button>
+          </div>
+        </div>
+
+        <!-- 成绩榜卡：本周 Top10 -->
+        <div class="bg-surface rounded-lg shadow-card p-4 md:p-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm md:text-base font-semibold">本周成绩榜</h3>
+            <span class="text-xs text-on-surface-variant inline-flex items-center gap-1"><i data-lucide="trophy" class="w-3.5 h-3.5 text-warning"></i>Top 10</span>
+          </div>
+          <div class="mt-3 divide-y divide-outline-variant/30">
+            <!-- 榜单-第1名：小初 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-400 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <span class="text-sm font-medium flex-1 truncate">小初</span>
+              <span class="text-sm font-bold text-primary">1024</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">05:12</span>
+            </div>
+            <!-- 榜单-第2名：像素蛇王 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <span class="text-sm font-medium flex-1 truncate">像素蛇王</span>
+              <span class="text-sm font-semibold">968</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">04:48</span>
+            </div>
+            <!-- 榜单-第3名：灰烬行者 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-sky-400/15 text-sky-400 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <span class="text-sm font-medium flex-1 truncate">灰烬行者</span>
+              <span class="text-sm font-semibold">912</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">04:31</span>
+            </div>
+            <!-- 榜单-第4名：夜跑的猫 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">4</span>
+              <span class="text-sm flex-1 truncate">夜跑的猫</span>
+              <span class="text-sm font-semibold">876</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">04:02</span>
+            </div>
+            <!-- 榜单-第5名：烬火余温 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">5</span>
+              <span class="text-sm flex-1 truncate">烬火余温</span>
+              <span class="text-sm font-semibold">845</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">03:55</span>
+            </div>
+            <!-- 榜单-第6名：无名之蛇 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">6</span>
+              <span class="text-sm flex-1 truncate">无名之蛇</span>
+              <span class="text-sm font-semibold">798</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">03:40</span>
+            </div>
+            <!-- 榜单-第7名：炭火烤串 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">7</span>
+              <span class="text-sm flex-1 truncate">炭火烤串</span>
+              <span class="text-sm font-semibold">756</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">03:22</span>
+            </div>
+            <!-- 榜单-第8名：火星撞地球 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">8</span>
+              <span class="text-sm flex-1 truncate">火星撞地球</span>
+              <span class="text-sm font-semibold">720</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">03:08</span>
+            </div>
+            <!-- 榜单-第9名：余温未散 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">9</span>
+              <span class="text-sm flex-1 truncate">余温未散</span>
+              <span class="text-sm font-semibold">687</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">02:54</span>
+            </div>
+            <!-- 榜单-第10名：迷路的萤火 -->
+            <div class="flex items-center gap-2.5 py-2">
+              <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">10</span>
+              <span class="text-sm flex-1 truncate">迷路的萤火</span>
+              <span class="text-sm font-semibold">651</span>
+              <span class="text-xs text-on-surface-variant w-12 text-right shrink-0">02:37</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 相似游戏卡 -->
+        <div class="bg-surface rounded-lg shadow-card p-4 md:p-5">
+          <h3 class="text-sm md:text-base font-semibold">相似游戏</h3>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <!-- 相似游戏-矿洞消消乐 -->
+            <a href="game-detail.html" class="block rounded-lg overflow-hidden bg-surface-container hover:bg-surface-container-high transition-colors group">
+              <div class="aspect-[16/10] overflow-hidden">
+                <img src="https://picsum.photos/seed/mine-match3/400/250" alt="矿洞消消乐游戏封面，矿洞宝石消除主题" data-category="游戏娱乐" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              </div>
+              <div class="p-2.5">
+                <p class="text-xs md:text-sm font-semibold truncate">矿洞消消乐</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">休闲 · 免费</p>
+              </div>
+            </a>
+            <!-- 相似游戏-星陨方块 -->
+            <a href="game-detail.html" class="block rounded-lg overflow-hidden bg-surface-container hover:bg-surface-container-high transition-colors group">
+              <div class="aspect-[16/10] overflow-hidden">
+                <img src="https://picsum.photos/seed/starfall-blocks/400/250" alt="星陨方块游戏封面，星空坠落方块主题" data-category="游戏娱乐" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              </div>
+              <div class="p-2.5">
+                <p class="text-xs md:text-sm font-semibold truncate">星陨方块</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">益智 · 免费</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+
+  </main>
+
+  <script>
+    // 移动端抽屉菜单开合
+    $(function () {
+      $('#btn-mobile-nav').on('click', function () {
+        $('#nav-mobile-drawer').toggleClass('hidden');
+      });
+      $('#nav-mobile-drawer a').on('click', function () {
+        $('#nav-mobile-drawer').addClass('hidden');
+      });
+
+      // ===== Tab 切换：简介 / 更新日志 / 评论 / 道具商店 =====
+      const TAB_PANELS = {
+        intro: 'tab-panel-intro',
+        changelog: 'tab-panel-changelog',
+        comments: 'tab-panel-comments',
+        shop: 'tab-panel-shop'
+      };
+      $('#detail-tabs').on('click', '.tab-btn', function () {
+        const key = $(this).data('tab');
+        $('#detail-tabs .tab-btn').each(function () {
+          const $btn = $(this);
+          const active = $btn.data('tab') === key;
+          $btn.attr('aria-selected', active ? 'true' : 'false');
+          $btn.toggleClass('text-primary border-primary', active)
+              .toggleClass('text-on-surface-variant border-transparent hover:text-on-surface', !active);
+        });
+        $.each(TAB_PANELS, function (name, panelId) {
+          $('#' + panelId).toggleClass('hidden', name !== key);
+        });
+      });
+
+      // ===== 收藏：图标变实心红 + 收藏数联动 =====
+      $('#btn-favorite').on('click', function () {
+        const $icon = $(this).find('svg');
+        const isFav = $icon.toggleClass('fill-current text-error').hasClass('fill-current');
+        $(this).toggleClass('text-error', isFav).attr('title', isFav ? '取消收藏' : '收藏游戏');
+        $('#fav-count').text(isFav ? 857 : 856);
+      });
+
+      // 分享 - mock 入口，后续应实现完整行为：
+      // 1. 支持 navigator.share 的环境直接调起系统分享面板（标题+链接）
+      // 2. 不支持时弹出复制链接弹窗，复制成功后 toast「链接已复制」
+      $('#btn-share').on('click', function () {
+        console.log('需要调用第三方接口实现系统分享功能');
+      });
+
+      // 举报 - mock 入口，后续应实现完整行为：
+      // 1. 弹出举报理由选择弹窗（违规内容 / 侵权 / 其他）
+      // 2. 提交后 toast「举报已提交，我们将在 24 小时内处理」
+      $('#btn-report').on('click', function () {
+        console.log('举报流程 mock: 弹出举报理由弹窗并提交');
+      });
+
+      // ===== 关注作者：切换关注状态 =====
+      $('#btn-follow').on('click', function () {
+        const $btn = $(this);
+        const followed = $btn.text().trim() === '已关注';
+        $btn.text(followed ? '关注' : '已关注');
+        $btn.toggleClass('bg-primary text-on-primary', !followed)
+            .toggleClass('bg-surface-container text-on-surface', followed);
+      });
+
+      // 查看作者主页 - mock 入口，后续应实现：
+      // 跳转作者主页，展示「烬火工坊」发布的全部游戏与动态列表
+      $('#btn-author-home').on('click', function () {
+        console.log('查看作者主页 mock: 跳转作者主页');
+      });
+
+      // 发布评论 - mock 入口，后续应实现完整行为：
+      // 1. 校验输入框内容非空，为空则聚焦输入框并提示
+      // 2. 以当前用户（小初）构造评论卡节点插入评论列表首位
+      // 3. Tab 标题评论计数 (12) 同步 +1，清空输入框，调用 lucide.createIcons() 重渲染星级图标
+      $('#btn-publish-comment').on('click', function () {
+        console.log('发布评论 mock:', $('#comment-input').val());
+      });
+
+      // 道具购买 - mock 入口，后续应实现火币支付完整流程：
+      // 1. 弹出确认弹窗（道具名称 + 火币价格 + 当前余额）
+      // 2. 余额不足时引导充值火币；充足则扣款并 toast「购买成功，下局生效」
+      // 3. 同步更新导航栏火币余额显示
+      $('#tab-panel-shop').on('click', '.btn-buy', function () {
+        console.log('购买道具 mock:', this.id);
+      });
+    });
+  </script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

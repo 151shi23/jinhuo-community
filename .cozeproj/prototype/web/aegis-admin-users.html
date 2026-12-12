@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>风险用户 · AEGIS 安全中心</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色（琥珀金 · 烬火社区） === */
+      --color-primary:              #f59e0b;
+      --color-primary-container:    #382a10;
+      --color-on-primary:           #0f1117;
+      /* === 背景 / 表面（深色层级链） === */
+      --color-background:                 #0f1117;
+      --color-surface-container-lowest:   #14171e;
+      --color-surface:                    #181b22;
+      --color-surface-container:          #1a1f2b;
+      --color-surface-container-high:     #1e2431;
+      --color-surface-container-highest:  #23272f;
+      /* === 文字 === */
+      --color-on-surface:           #f9fafb;
+      --color-on-surface-variant:   #9ca3af;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #2d323c;
+      --color-outline-variant:  #23272f;
+      /* === 圆角 === */
+      --radius-sm:   0.25rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   0.875rem;
+      --radius-2xl:  1rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题 · shadow-black/20 风格） === */
+      --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+      --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+      --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+      /* === 字体 === */
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23181b22"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%236b7280" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-primary w-5 h-5"></i>
+      <span class="font-bold text-lg">烬火社区 · AEGIS 安全中心</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-on-surface-variant">管理员</span>
+      <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-sm font-semibold">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 4rem)">
+    <aside class="w-60 shrink-0 bg-surface-container-lowest border-r border-outline-variant/20 overflow-y-auto flex flex-col">
+      <div class="p-3 space-y-0.5 flex-1">
+        <a href="aegis-admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gauge" class="w-4 h-4"></i>仪表盘
+        </a>
+        <a href="aegis-admin-punishments.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gavel" class="w-4 h-4"></i>处罚中心
+        </a>
+        <a href="aegis-admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="users" class="w-4 h-4"></i>风险用户
+        </a>
+        <a href="aegis-admin-events.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>风险事件
+        </a>
+        <a href="aegis-admin-blacklist.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="ban" class="w-4 h-4"></i>黑白名单
+        </a>
+        <a href="aegis-admin-rules.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>规则配置
+        </a>
+        <a href="aegis-admin-monitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="activity" class="w-4 h-4"></i>自动监控
+        </a>
+        <a href="aegis-admin-system.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="server" class="w-4 h-4"></i>系统状态
+        </a>
+      </div>
+      <div class="p-4 border-t border-outline-variant/20">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+          AEGIS v2.0 引擎运行中
+        </div>
+      </div>
+    </aside>
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-6">
+
+      <!-- ======== 页头区：标题 + 副标题 + 筛选组 ======== -->
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">风险用户</h1>
+          <p class="text-sm text-on-surface-variant mt-1">按风险分排序的用户画像，风险分 0-100，每天 -2 衰减，贡献行为可加分</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="filter-level" class="bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors">
+            <option value="all">全部等级</option>
+            <option value="high">高危</option>
+            <option value="medium">中危</option>
+            <option value="low">低危</option>
+          </select>
+          <select id="sort-by" class="bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors">
+            <option value="score-desc">按风险分（高 → 低）</option>
+            <option value="score-asc">按风险分（低 → 高）</option>
+          </select>
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/60 pointer-events-none"></i>
+            <input id="search-input" type="text" placeholder="搜索用户名 / UID"
+                   class="w-56 bg-surface-container border-none rounded-md pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== 结果统计行 + 等级图例 ======== -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-6 mb-4">
+        <span id="result-count" class="text-sm text-on-surface-variant">共 6 名风险用户</span>
+        <div class="flex items-center gap-4 text-xs text-on-surface-variant">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-error"></span>高危 ≥ 60</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning"></span>中危 30-59</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>低危 &lt; 30</span>
+        </div>
+      </div>
+
+      <!-- ======== 用户风险卡网格（2 列 × 3 行，共 6 张硬编码卡片） ======== -->
+      <div id="user-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+
+        <!-- 列表-用户1：暗夜幽灵（高危 · 风险分 72 · 环形色 红） -->
+        <div class="user-card bg-surface rounded-xl shadow-card p-5" data-level="high" data-score="72" data-name="暗夜幽灵" data-uid="100287">
+          <!-- 顶部：头像圈 + 用户名 + 注册时间 + 等级徽章 + 风险分环形 -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-error/15 text-error flex items-center justify-center text-base font-bold shrink-0">暗</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-on-surface truncate">暗夜幽灵</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-error/15 text-error shrink-0">高危</span>
+                </div>
+                <div class="text-xs text-on-surface-variant mt-1">注册于 2023-08-14 · UID 100287</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="relative w-16 h-16">
+                <svg viewBox="0 0 64 64" class="w-16 h-16">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" class="stroke-outline-variant/40"></circle>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke="#ef4444" stroke-dasharray="163.36" stroke-dashoffset="45.74" transform="rotate(-90 32 32)"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-lg font-bold text-on-surface leading-none">72</span>
+                </div>
+              </div>
+              <span class="text-[10px] text-error mt-1">较昨日 +5</span>
+            </div>
+          </div>
+
+          <!-- 五维行为特征迷你条形图 -->
+          <div class="mt-4">
+            <div class="text-xs font-medium text-on-surface-variant mb-2">五维行为特征</div>
+            <div class="space-y-2">
+              <!-- 维度条-发帖频率 88 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">发帖频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-error/70" style="width: 88%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">88</span>
+              </div>
+              <!-- 维度条-评论频率 42 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">评论频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-error/70" style="width: 42%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">42</span>
+              </div>
+              <!-- 维度条-链接比例 76 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">链接比例</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-error/70" style="width: 76%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">76</span>
+              </div>
+              <!-- 维度条-重复内容 81 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">重复内容</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-error/70" style="width: 81%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">81</span>
+              </div>
+              <!-- 维度条-活跃时段异常 64 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">活跃时段异常</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-error/70" style="width: 64%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">64</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部统计行：累计事件 / 生效处罚 / 信誉分 -->
+          <div class="flex items-center justify-between border-t border-outline-variant/20 pt-3 mt-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">12 <span class="text-xs font-normal text-on-surface-variant">次</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">累计事件</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">1 <span class="text-xs font-normal text-on-surface-variant">个</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">生效处罚</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">63</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">信誉分</span>
+            </div>
+          </div>
+
+          <!-- 操作按钮行：快捷处罚（主按钮琥珀）+ 加入黑名单（幽灵按钮） -->
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn-punish bg-primary text-on-primary border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100287" data-name="暗夜幽灵">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>快捷处罚
+            </button>
+            <button class="btn-blacklist bg-surface-container-high text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-highest active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100287" data-name="暗夜幽灵">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i>加入黑名单
+            </button>
+          </div>
+        </div>
+
+        <!-- 列表-用户2：流量大师（中危 · 风险分 45 · 环形色 琥珀） -->
+        <div class="user-card bg-surface rounded-xl shadow-card p-5" data-level="medium" data-score="45" data-name="流量大师" data-uid="100612">
+          <!-- 顶部：头像圈 + 用户名 + 注册时间 + 等级徽章 + 风险分环形 -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-warning/15 text-warning flex items-center justify-center text-base font-bold shrink-0">流</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-on-surface truncate">流量大师</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning shrink-0">中危</span>
+                </div>
+                <div class="text-xs text-on-surface-variant mt-1">注册于 2024-02-03 · UID 100612</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="relative w-16 h-16">
+                <svg viewBox="0 0 64 64" class="w-16 h-16">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" class="stroke-outline-variant/40"></circle>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke="#f59e0b" stroke-dasharray="163.36" stroke-dashoffset="89.85" transform="rotate(-90 32 32)"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-lg font-bold text-on-surface leading-none">45</span>
+                </div>
+              </div>
+              <span class="text-[10px] text-error mt-1">较昨日 +3</span>
+            </div>
+          </div>
+
+          <!-- 五维行为特征迷你条形图 -->
+          <div class="mt-4">
+            <div class="text-xs font-medium text-on-surface-variant mb-2">五维行为特征</div>
+            <div class="space-y-2">
+              <!-- 维度条-发帖频率 55 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">发帖频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 55%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">55</span>
+              </div>
+              <!-- 维度条-评论频率 30 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">评论频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 30%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">30</span>
+              </div>
+              <!-- 维度条-链接比例 62 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">链接比例</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 62%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">62</span>
+              </div>
+              <!-- 维度条-重复内容 48 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">重复内容</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 48%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">48</span>
+              </div>
+              <!-- 维度条-活跃时段异常 35 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">活跃时段异常</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 35%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">35</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部统计行：累计事件 / 生效处罚 / 信誉分 -->
+          <div class="flex items-center justify-between border-t border-outline-variant/20 pt-3 mt-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">8 <span class="text-xs font-normal text-on-surface-variant">次</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">累计事件</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">0 <span class="text-xs font-normal text-on-surface-variant">个</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">生效处罚</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">71</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">信誉分</span>
+            </div>
+          </div>
+
+          <!-- 操作按钮行：快捷处罚（主按钮琥珀）+ 加入黑名单（幽灵按钮） -->
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn-punish bg-primary text-on-primary border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100612" data-name="流量大师">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>快捷处罚
+            </button>
+            <button class="btn-blacklist bg-surface-container-high text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-highest active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100612" data-name="流量大师">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i>加入黑名单
+            </button>
+          </div>
+        </div>
+
+        <!-- 列表-用户3：小辣椒（中危 · 风险分 38 · 环形色 琥珀） -->
+        <div class="user-card bg-surface rounded-xl shadow-card p-5" data-level="medium" data-score="38" data-name="小辣椒" data-uid="100394">
+          <!-- 顶部：头像圈 + 用户名 + 注册时间 + 等级徽章 + 风险分环形 -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-warning/15 text-warning flex items-center justify-center text-base font-bold shrink-0">小</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-on-surface truncate">小辣椒</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning shrink-0">中危</span>
+                </div>
+                <div class="text-xs text-on-surface-variant mt-1">注册于 2023-11-20 · UID 100394</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="relative w-16 h-16">
+                <svg viewBox="0 0 64 64" class="w-16 h-16">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" class="stroke-outline-variant/40"></circle>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke="#f59e0b" stroke-dasharray="163.36" stroke-dashoffset="101.28" transform="rotate(-90 32 32)"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-lg font-bold text-on-surface leading-none">38</span>
+                </div>
+              </div>
+              <span class="text-[10px] text-error mt-1">较昨日 +1</span>
+            </div>
+          </div>
+
+          <!-- 五维行为特征迷你条形图 -->
+          <div class="mt-4">
+            <div class="text-xs font-medium text-on-surface-variant mb-2">五维行为特征</div>
+            <div class="space-y-2">
+              <!-- 维度条-发帖频率 32 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">发帖频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 32%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">32</span>
+              </div>
+              <!-- 维度条-评论频率 70 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">评论频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 70%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">70</span>
+              </div>
+              <!-- 维度条-链接比例 28 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">链接比例</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 28%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">28</span>
+              </div>
+              <!-- 维度条-重复内容 40 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">重复内容</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 40%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">40</span>
+              </div>
+              <!-- 维度条-活跃时段异常 52 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">活跃时段异常</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 52%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">52</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部统计行：累计事件 / 生效处罚 / 信誉分 -->
+          <div class="flex items-center justify-between border-t border-outline-variant/20 pt-3 mt-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">6 <span class="text-xs font-normal text-on-surface-variant">次</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">累计事件</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">1 <span class="text-xs font-normal text-on-surface-variant">个</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">生效处罚</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">68</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">信誉分</span>
+            </div>
+          </div>
+
+          <!-- 操作按钮行：快捷处罚（主按钮琥珀）+ 加入黑名单（幽灵按钮） -->
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn-punish bg-primary text-on-primary border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100394" data-name="小辣椒">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>快捷处罚
+            </button>
+            <button class="btn-blacklist bg-surface-container-high text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-highest active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100394" data-name="小辣椒">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i>加入黑名单
+            </button>
+          </div>
+        </div>
+
+        <!-- 列表-用户4：夜行者K（中危 · 风险分 33 · 环形色 琥珀） -->
+        <div class="user-card bg-surface rounded-xl shadow-card p-5" data-level="medium" data-score="33" data-name="夜行者K" data-uid="100855">
+          <!-- 顶部：头像圈 + 用户名 + 注册时间 + 等级徽章 + 风险分环形 -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-warning/15 text-warning flex items-center justify-center text-base font-bold shrink-0">夜</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-on-surface truncate">夜行者K</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning shrink-0">中危</span>
+                </div>
+                <div class="text-xs text-on-surface-variant mt-1">注册于 2024-05-09 · UID 100855</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="relative w-16 h-16">
+                <svg viewBox="0 0 64 64" class="w-16 h-16">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" class="stroke-outline-variant/40"></circle>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke="#f59e0b" stroke-dasharray="163.36" stroke-dashoffset="109.45" transform="rotate(-90 32 32)"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-lg font-bold text-on-surface leading-none">33</span>
+                </div>
+              </div>
+              <span class="text-[10px] text-success mt-1">较昨日 -2</span>
+            </div>
+          </div>
+
+          <!-- 五维行为特征迷你条形图 -->
+          <div class="mt-4">
+            <div class="text-xs font-medium text-on-surface-variant mb-2">五维行为特征</div>
+            <div class="space-y-2">
+              <!-- 维度条-发帖频率 25 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">发帖频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 25%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">25</span>
+              </div>
+              <!-- 维度条-评论频率 45 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">评论频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 45%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">45</span>
+              </div>
+              <!-- 维度条-链接比例 30 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">链接比例</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 30%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">30</span>
+              </div>
+              <!-- 维度条-重复内容 35 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">重复内容</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 35%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">35</span>
+              </div>
+              <!-- 维度条-活跃时段异常 28 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">活跃时段异常</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-warning/70" style="width: 28%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">28</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部统计行：累计事件 / 生效处罚 / 信誉分 -->
+          <div class="flex items-center justify-between border-t border-outline-variant/20 pt-3 mt-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">5 <span class="text-xs font-normal text-on-surface-variant">次</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">累计事件</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">0 <span class="text-xs font-normal text-on-surface-variant">个</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">生效处罚</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">74</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">信誉分</span>
+            </div>
+          </div>
+
+          <!-- 操作按钮行：快捷处罚（主按钮琥珀）+ 加入黑名单（幽灵按钮） -->
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn-punish bg-primary text-on-primary border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100855" data-name="夜行者K">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>快捷处罚
+            </button>
+            <button class="btn-blacklist bg-surface-container-high text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-highest active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100855" data-name="夜行者K">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i>加入黑名单
+            </button>
+          </div>
+        </div>
+
+        <!-- 列表-用户5：影分身（低危 · 风险分 29 · 环形色 灰） -->
+        <div class="user-card bg-surface rounded-xl shadow-card p-5" data-level="low" data-score="29" data-name="影分身" data-uid="100977">
+          <!-- 顶部：头像圈 + 用户名 + 注册时间 + 等级徽章 + 风险分环形 -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-on-surface-variant/15 text-on-surface-variant flex items-center justify-center text-base font-bold shrink-0">影</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-on-surface truncate">影分身</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-on-surface-variant/15 text-on-surface-variant shrink-0">低危</span>
+                </div>
+                <div class="text-xs text-on-surface-variant mt-1">注册于 2024-07-17 · UID 100977</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="relative w-16 h-16">
+                <svg viewBox="0 0 64 64" class="w-16 h-16">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" class="stroke-outline-variant/40"></circle>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke="#9ca3af" stroke-dasharray="163.36" stroke-dashoffset="115.99" transform="rotate(-90 32 32)"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-lg font-bold text-on-surface leading-none">29</span>
+                </div>
+              </div>
+              <span class="text-[10px] text-success mt-1">较昨日 -1</span>
+            </div>
+          </div>
+
+          <!-- 五维行为特征迷你条形图 -->
+          <div class="mt-4">
+            <div class="text-xs font-medium text-on-surface-variant mb-2">五维行为特征</div>
+            <div class="space-y-2">
+              <!-- 维度条-发帖频率 18 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">发帖频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 18%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">18</span>
+              </div>
+              <!-- 维度条-评论频率 22 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">评论频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 22%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">22</span>
+              </div>
+              <!-- 维度条-链接比例 35 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">链接比例</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 35%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">35</span>
+              </div>
+              <!-- 维度条-重复内容 25 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">重复内容</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 25%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">25</span>
+              </div>
+              <!-- 维度条-活跃时段异常 30 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">活跃时段异常</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 30%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">30</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部统计行：累计事件 / 生效处罚 / 信誉分 -->
+          <div class="flex items-center justify-between border-t border-outline-variant/20 pt-3 mt-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">3 <span class="text-xs font-normal text-on-surface-variant">次</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">累计事件</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">0 <span class="text-xs font-normal text-on-surface-variant">个</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">生效处罚</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">82</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">信誉分</span>
+            </div>
+          </div>
+
+          <!-- 操作按钮行：快捷处罚（主按钮琥珀）+ 加入黑名单（幽灵按钮） -->
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn-punish bg-primary text-on-primary border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100977" data-name="影分身">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>快捷处罚
+            </button>
+            <button class="btn-blacklist bg-surface-container-high text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-highest active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100977" data-name="影分身">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i>加入黑名单
+            </button>
+          </div>
+        </div>
+
+        <!-- 列表-用户6：白鸽（低危 · 风险分 21 · 环形色 灰） -->
+        <div class="user-card bg-surface rounded-xl shadow-card p-5" data-level="low" data-score="21" data-name="白鸽" data-uid="100431">
+          <!-- 顶部：头像圈 + 用户名 + 注册时间 + 等级徽章 + 风险分环形 -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-on-surface-variant/15 text-on-surface-variant flex items-center justify-center text-base font-bold shrink-0">白</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-on-surface truncate">白鸽</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-on-surface-variant/15 text-on-surface-variant shrink-0">低危</span>
+                </div>
+                <div class="text-xs text-on-surface-variant mt-1">注册于 2023-06-30 · UID 100431</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="relative w-16 h-16">
+                <svg viewBox="0 0 64 64" class="w-16 h-16">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" class="stroke-outline-variant/40"></circle>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke="#9ca3af" stroke-dasharray="163.36" stroke-dashoffset="129.05" transform="rotate(-90 32 32)"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-lg font-bold text-on-surface leading-none">21</span>
+                </div>
+              </div>
+              <span class="text-[10px] text-success mt-1">较昨日 -4</span>
+            </div>
+          </div>
+
+          <!-- 五维行为特征迷你条形图 -->
+          <div class="mt-4">
+            <div class="text-xs font-medium text-on-surface-variant mb-2">五维行为特征</div>
+            <div class="space-y-2">
+              <!-- 维度条-发帖频率 12 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">发帖频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 12%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">12</span>
+              </div>
+              <!-- 维度条-评论频率 18 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">评论频率</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 18%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">18</span>
+              </div>
+              <!-- 维度条-链接比例 8 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">链接比例</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 8%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">8</span>
+              </div>
+              <!-- 维度条-重复内容 15 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">重复内容</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 15%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">15</span>
+              </div>
+              <!-- 维度条-活跃时段异常 10 -->
+              <div class="flex items-center gap-2">
+                <span class="w-24 text-xs text-on-surface-variant shrink-0">活跃时段异常</span>
+                <div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-on-surface-variant/60" style="width: 10%;"></div>
+                </div>
+                <span class="w-7 text-right text-xs text-on-surface-variant">10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部统计行：累计事件 / 生效处罚 / 信誉分 -->
+          <div class="flex items-center justify-between border-t border-outline-variant/20 pt-3 mt-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">2 <span class="text-xs font-normal text-on-surface-variant">次</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">累计事件</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">0 <span class="text-xs font-normal text-on-surface-variant">个</span></span>
+              <span class="text-xs text-on-surface-variant mt-0.5">生效处罚</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-on-surface">88</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">信誉分</span>
+            </div>
+          </div>
+
+          <!-- 操作按钮行：快捷处罚（主按钮琥珀）+ 加入黑名单（幽灵按钮） -->
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn-punish bg-primary text-on-primary border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100431" data-name="白鸽">
+              <i data-lucide="gavel" class="w-3.5 h-3.5"></i>快捷处罚
+            </button>
+            <button class="btn-blacklist bg-surface-container-high text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-highest active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 flex-1"
+                    data-uid="100431" data-name="白鸽">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i>加入黑名单
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 搜索/筛选无结果空态（默认隐藏，仅在筛选后无匹配时展示） -->
+      <div id="empty-state" class="hidden bg-surface rounded-xl shadow-card p-10 text-center">
+        <i data-lucide="search" class="w-8 h-8 text-on-surface-variant/50 mx-auto"></i>
+        <p class="text-sm text-on-surface-variant mt-3">没有符合当前筛选条件的风险用户</p>
+      </div>
+
+      <!-- ======== 底部说明条：风险分恢复规则 ======== -->
+      <div class="mt-6 bg-surface rounded-xl shadow-card p-5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-primary"></i>
+          <span class="text-sm font-semibold text-on-surface">风险分恢复规则</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+          <!-- 规则1：时间衰减 -->
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="clock" class="w-4 h-4 text-primary mt-0.5 shrink-0"></i>
+            <div>
+              <div class="text-sm font-medium text-on-surface">时间衰减</div>
+              <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">风险分每天自动 -2 分，无新增风险事件时分数持续下降直至归零。</p>
+            </div>
+          </div>
+          <!-- 规则2：贡献加分 -->
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="trending-up" class="w-4 h-4 text-success mt-0.5 shrink-0"></i>
+            <div>
+              <div class="text-sm font-medium text-on-surface">贡献加分</div>
+              <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">正常发帖、评论获赞等贡献行为可按次加分，帮助用户主动修复信誉。</p>
+            </div>
+          </div>
+          <!-- 规则3：惰性过期 -->
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="hourglass" class="w-4 h-4 text-on-surface-variant mt-0.5 shrink-0"></i>
+            <div>
+              <div class="text-sm font-medium text-on-surface">惰性过期</div>
+              <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">处罚到达期限后自动失效，无需手动解除；风险分低于 30 自动移出高危名单。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    <!-- @main-content:end -->
+  </div>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <!-- 全局 Toast 提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-surface-container-high border border-outline-variant/20 text-on-surface text-sm px-4 py-2.5 rounded-md shadow-float z-50 hidden"></div>
+
+  <script>
+    $(function () {
+      // Toast 提示
+      var toastTimer = null;
+      function showToast(msg) {
+        $('#toast').text(msg).removeClass('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('#toast').addClass('hidden'); }, 2200);
+      }
+
+      // 筛选 + 搜索：按等级/关键词过滤卡片（卡片数据已硬编码在 DOM 中，此处仅做显隐切换）
+      function applyFilters() {
+        var level = $('#filter-level').val();
+        var kw = String($('#search-input').val() || '').trim().toLowerCase();
+        var visible = 0;
+        $('#user-grid .user-card').each(function () {
+          var $card = $(this);
+          var matchLevel = (level === 'all') || ($card.data('level') === level);
+          var name = String($card.data('name')).toLowerCase();
+          var uid = String($card.data('uid'));
+          var matchKw = !kw || name.indexOf(kw) !== -1 || uid.indexOf(kw) !== -1;
+          var show = matchLevel && matchKw;
+          $card.toggleClass('hidden', !show);
+          if (show) visible++;
+        });
+        $('#result-count').text('共 ' + visible + ' 名风险用户');
+        $('#empty-state').toggleClass('hidden', visible !== 0);
+      }
+      $('#filter-level').on('change', applyFilters);
+      $('#search-input').on('input', applyFilters);
+
+      // 排序：对已硬编码的卡片节点按风险分重新排序（仅调整 DOM 顺序，不重新渲染数据）
+      function applySort() {
+        var mode = $('#sort-by').val();
+        var cards = $.makeArray($('#user-grid > .user-card'));
+        cards.sort(function (a, b) {
+          var sa = Number($(a).data('score'));
+          var sb = Number($(b).data('score'));
+          return mode === 'score-asc' ? (sa - sb) : (sb - sa);
+        });
+        $.each(cards, function (i, el) { $('#user-grid').append(el); });
+      }
+      $('#sort-by').on('change', applySort);
+
+      // 快捷处罚：跳转处罚中心并通过 URL 参数预填该用户（user_id / user_name）
+      $('#user-grid').on('click', '.btn-punish', function () {
+        var uid = $(this).data('uid');
+        var name = $(this).data('name');
+        window.location.href = 'aegis-admin-punishments.html?user_id=' + encodeURIComponent(uid) + '&user_name=' + encodeURIComponent(name);
+      });
+
+      // 加入黑名单：原型演示仅做本地 Toast 反馈，实际应实现的完整交互：
+      // 1. 弹出确认弹窗：展示用户信息，填写拉黑原因，选择期限（30 天 / 90 天 / 永久）
+      // 2. 确认后调用黑白名单接口（POST /api/admin/aegis/access-list）写入 aegis_access_lists 表
+      // 3. 成功后刷新该用户卡状态（展示"已拉黑"徽章），并同步黑白名单页列表
+      $('#user-grid').on('click', '.btn-blacklist', function () {
+        var name = $(this).data('name');
+        console.log('加入黑名单：', name);
+        showToast('已将「' + name + '」加入黑名单');
+      });
+    });
+  </script>
+
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

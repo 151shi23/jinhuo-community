@@ -1,0 +1,3448 @@
+@import "tailwindcss";
+
+/* Geist 字体 - 本地加载，避免构建时依赖 Google Fonts */
+@font-face {
+  font-family: "Geist Sans";
+  src: url("./fonts/GeistVF.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMonoVF.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --background: #0f1117;
+  --foreground: #f9fafb;
+  
+  /* ============== 烬火社区深色主题 ============== */
+  --bg-base: #0f1117;
+  --bg-surface: #181b22;
+  --bg-elevated: #1a1f2b;
+  --bg-hover: #1e2330;
+  --border-subtle: #23272f;
+  --border-default: #2d323c;
+  --text-primary: #f9fafb;
+  --text-secondary: #e5e7eb;
+  --text-muted: #9ca3af;
+  --text-faint: #6b7280;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-light: #fbbf24;
+  
+  /* ============== OriginOS 6 专业缓动曲线 ============== */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-ios: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  
+  /* 动画时长 */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-normal: 280ms;
+  --duration-slow: 400ms;
+  --duration-slower: 550ms;
+  --duration-slowest: 800ms;
+  
+  /* 模糊参数 */
+  --blur-light: 8px;
+  --blur-medium: 16px;
+  --blur-heavy: 24px;
+  --blur-ultra: 40px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ============== AEGIS 工作台主题（原型 @theme 完整迁移） ============== */
+@theme {
+  --color-primary:              #f59e0b;
+  --color-primary-container:    #382a10;
+  --color-on-primary:           #0f1117;
+  --color-primary-foreground:   #0f1117;
+  --color-background-aegis:     #0f1117;
+  --color-surface-container-lowest:   #14171e;
+  --color-surface:                    #181b22;
+  --color-card:                       #181b22;
+  --color-surface-container:          #1a1f2b;
+  --color-muted:                      #1a1f2b;
+  --color-surface-container-high:     #1e2431;
+  --color-surface-container-highest:  #23272f;
+  --color-on-surface:           #f9fafb;
+  --color-foreground-aegis:     #f9fafb;
+  --color-on-surface-variant:   #9ca3af;
+  --color-muted-foreground:     #9ca3af;
+  --color-success:  #22c55e;
+  --color-error:    #ef4444;
+  --color-destructive: #ef4444;
+  --color-warning:  #f59e0b;
+  --color-outline:          #2d323c;
+  --color-border:           #2d323c;
+  --color-outline-variant:  #23272f;
+  --radius-sm:   0.25rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   0.875rem;
+  --radius-2xl:  1rem;
+  --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+  --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+  --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+}
+
+/* ============== 全局动画优化 ============== */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* GPU加速 */
+.transform-gpu {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ============== 动态模糊效果 ============== */
+
+/* 水平动态模糊 - 快速水平移动时 */
+@keyframes motionBlurX {
+  0% {
+    filter: blur(0);
+    transform: translateX(0);
+  }
+  20% {
+    filter: blur(3px);
+    transform: translateX(15px);
+  }
+  40% {
+    filter: blur(5px);
+    transform: translateX(30px);
+  }
+  60% {
+    filter: blur(3px);
+    transform: translateX(45px);
+  }
+  80% {
+    filter: blur(1px);
+    transform: translateX(52px);
+  }
+  100% {
+    filter: blur(0);
+    transform: translateX(60px);
+  }
+}
+
+/* 垂直动态模糊 */
+@keyframes motionBlurY {
+  0% {
+    filter: blur(0);
+    transform: translateY(0);
+  }
+  30% {
+    filter: blur(4px);
+    transform: translateY(20px);
+  }
+  60% {
+    filter: blur(2px);
+    transform: translateY(35px);
+  }
+  100% {
+    filter: blur(0);
+    transform: translateY(50px);
+  }
+}
+
+/* 缩放动态模糊 */
+@keyframes motionBlurScale {
+  0% {
+    filter: blur(0);
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  40% {
+    filter: blur(8px);
+    transform: scale(0.98);
+    opacity: 0.7;
+  }
+  70% {
+    filter: blur(2px);
+    transform: scale(1.01);
+    opacity: 0.95;
+  }
+  100% {
+    filter: blur(0);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 旋转动态模糊 */
+@keyframes motionBlurRotate {
+  0% {
+    filter: blur(0);
+    transform: rotate(0deg);
+  }
+  25% {
+    filter: blur(2px);
+    transform: rotate(90deg);
+  }
+  50% {
+    filter: blur(4px);
+    transform: rotate(180deg);
+  }
+  75% {
+    filter: blur(2px);
+    transform: rotate(270deg);
+  }
+  100% {
+    filter: blur(0);
+    transform: rotate(360deg);
+  }
+}
+
+/* ============== 高斯模糊背景 ============== */
+
+/* 毛玻璃背景 - 多层次 */
+.glass-ultra {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.glass-heavy {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.glass-medium {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* 暗色毛玻璃 */
+.glass-dark-ultra {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-dark-heavy {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ============== 按钮高强度动画 ============== */
+
+/* 点击涟漪效果增强 */
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0);
+    opacity: 0.6;
+    filter: blur(0);
+  }
+  50% {
+    opacity: 0.4;
+    filter: blur(2px);
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+/* 按钮按下 - 3D按压 */
+@keyframes btnPress3D {
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+  50% {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* 按钮悬停 - 微妙浮起 */
+@keyframes btnHover3D {
+  0% {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  100% {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* 按钮弹性点击 */
+@keyframes btnElasticTap {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+  70% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 按钮发光效果 */
+@keyframes btnGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2), 0 0 40px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* 按钮脉冲吸引 */
+@keyframes btnPulseAttract {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 8px rgba(0, 0, 0, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* ============== 页面转场动画 ============== */
+
+/* 3D透视进入 */
+@keyframes pageEnter3D {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-8deg) translateX(40px) scale(0.95);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0) translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 3D透视离开 */
+@keyframes pageLeave3D {
+  0% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0) translateX(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(8deg) translateX(-40px) scale(0.95);
+    filter: blur(4px);
+  }
+}
+
+/* 卡片翻转3D */
+@keyframes cardFlip3D {
+  0% {
+    transform: perspective(1000px) rotateY(0);
+  }
+  50% {
+    transform: perspective(1000px) rotateY(90deg);
+  }
+  100% {
+    transform: perspective(1000px) rotateY(180deg);
+  }
+}
+
+/* 深度推进进入 */
+@keyframes depthEnter {
+  0% {
+    opacity: 0;
+    transform: translateZ(-100px) scale(1.1);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ============== 列表交错动画 ============== */
+
+/* 列表项进入 - 带模糊 */
+@keyframes listItemEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.95);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 列表项退出 - 带模糊 */
+@keyframes listItemLeave {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(20px) scale(0.95);
+    filter: blur(4px);
+  }
+}
+
+/* 瀑布流进入 */
+@keyframes masonryEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 0.8;
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ============== 手势反馈动画 ============== */
+
+/* 拖拽开始 */
+@keyframes dragStart {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  100% {
+    transform: scale(1.05);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* 拖拽结束弹性 */
+@keyframes dragEnd {
+  0% {
+    transform: scale(1.05);
+  }
+  50% {
+    transform: scale(0.98);
+  }
+  75% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 滑动删除 */
+@keyframes swipeDelete {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  30% {
+    transform: translateX(-30px);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+/* ============== 弹性物理动画 ============== */
+
+/* 物理弹性 - 多次震荡 */
+@keyframes physicsSpring {
+  0% {
+    transform: scale(0);
+  }
+  20% {
+    transform: scale(1.1);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  80% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 物理弹性Y轴 */
+@keyframes physicsSpringY {
+  0% {
+    transform: translateY(100px);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(-20px);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(10px);
+  }
+  85% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 阻尼震荡 */
+@keyframes dampingOscillation {
+  0% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(15deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* ============== 流体动画 ============== */
+
+/* 液态变形 */
+@keyframes liquidMorph {
+  0%, 100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: rotate(0deg);
+  }
+  25% {
+    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+  }
+  50% {
+    border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%;
+    transform: rotate(180deg);
+  }
+  75% {
+    border-radius: 60% 40% 60% 30% / 70% 30% 50% 60%;
+  }
+}
+
+/* 水波纹 */
+@keyframes waterRipple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+    border-width: 4px;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+    border-width: 0;
+  }
+}
+
+/* 气泡上升 */
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(100%) scale(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ============== 光效动画 ============== */
+
+/* 光泽扫过 */
+@keyframes shineSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* 发光脉冲 */
+@keyframes glowPulse {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: brightness(1.1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+  }
+}
+
+/* 彩虹渐变 */
+@keyframes rainbowShift {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* 霓虹闪烁 */
+@keyframes neonFlicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 
+      0 0 4px currentColor,
+      0 0 11px currentColor,
+      0 0 19px currentColor;
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+    opacity: 0.8;
+  }
+}
+
+/* ============== 3D变换动画 ============== */
+
+/* 3D悬浮 */
+@keyframes float3D {
+  0%, 100% {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0);
+  }
+  25% {
+    transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateZ(10px);
+  }
+  50% {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(20px);
+  }
+  75% {
+    transform: perspective(1000px) rotateX(-2deg) rotateY(2deg) translateZ(10px);
+  }
+}
+
+/* 3D摇摆 */
+@keyframes swing3D {
+  0%, 100% {
+    transform: perspective(500px) rotateY(0deg);
+  }
+  25% {
+    transform: perspective(500px) rotateY(10deg);
+  }
+  75% {
+    transform: perspective(500px) rotateY(-10deg);
+  }
+}
+
+/* 3D立方体旋转 */
+@keyframes cubeRotate3D {
+  0% {
+    transform: perspective(800px) rotateX(0deg) rotateY(0deg);
+  }
+  25% {
+    transform: perspective(800px) rotateX(90deg) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(800px) rotateX(90deg) rotateY(90deg);
+  }
+  75% {
+    transform: perspective(800px) rotateX(0deg) rotateY(90deg);
+  }
+  100% {
+    transform: perspective(800px) rotateX(0deg) rotateY(0deg);
+  }
+}
+
+/* ============== 基础动画关键帧增强 ============== */
+
+/* 丝滑淡入上滑 - 带模糊 */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 丝滑淡出下滑 - 带模糊 */
+@keyframes fadeOutDown {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+    filter: blur(4px);
+  }
+}
+
+/* 弹性缩放进入 - 多阶段 */
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(8px);
+  }
+  50% {
+    transform: scale(1.05);
+    filter: blur(2px);
+  }
+  75% {
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 弹性缩放退出 */
+@keyframes scaleOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(8px);
+  }
+}
+
+/* 从底部滑入 - 带模糊 */
+@keyframes slideInBottom {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* 从底部滑出 */
+@keyframes slideOutBottom {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+    filter: blur(10px);
+  }
+}
+
+/* ============== 加载动画 ============== */
+
+/* 轨道旋转 */
+@keyframes orbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 脉冲扩散 */
+@keyframes pulseExpand {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* 骨架屏闪烁 */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* 点加载 */
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 波浪加载 */
+@keyframes waveLoader {
+  0%, 100% {
+    transform: scaleY(0.5);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* ============== 反馈动画 ============== */
+
+/* 成功打勾 */
+@keyframes checkmark {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 错误抖动 */
+@keyframes errorShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-6px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(6px);
+  }
+}
+
+/* 心跳 */
+@keyframes heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.3);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.3);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+/* 点赞粒子 */
+@keyframes likeParticle {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--rotation)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--rotation)) translateY(-30px) scale(0);
+  }
+}
+
+/* ============== 特殊效果 ============== */
+
+/* 磁吸效果基础 */
+@keyframes magneticSnap {
+  0% {
+    transform: translate(var(--mx), var(--my));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* 呼吸灯 */
+@keyframes breathe {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+/* 浮动 */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* 旋转 */
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============== 动画工具类 ============== */
+
+/* 动态模糊动画类 */
+.animate-motion-blur-x {
+  animation: motionBlurX 0.6s var(--ease-out-expo) forwards;
+}
+
+.animate-motion-blur-y {
+  animation: motionBlurY 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-motion-blur-scale {
+  animation: motionBlurScale 0.5s var(--ease-out-expo) forwards;
+}
+
+/* 按钮动画类 */
+.animate-btn-press {
+  animation: btnPress3D 0.3s var(--ease-bounce);
+}
+
+.animate-btn-elastic {
+  animation: btnElasticTap 0.4s var(--ease-spring);
+}
+
+.animate-btn-glow {
+  animation: btnGlow 1.5s ease-in-out infinite;
+}
+
+/* 页面转场 */
+.animate-page-enter {
+  animation: pageEnter3D 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-page-leave {
+  animation: pageLeave3D 0.4s var(--ease-accelerate) forwards;
+}
+
+/* 列表项 */
+.animate-list-item {
+  animation: listItemEnter 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-masonry {
+  animation: masonryEnter 0.5s var(--ease-out-expo) forwards;
+}
+
+/* 弹性物理 */
+.animate-spring {
+  animation: physicsSpring 0.6s var(--ease-elastic);
+}
+
+.animate-spring-y {
+  animation: physicsSpringY 0.7s var(--ease-bounce);
+}
+
+/* 光效 */
+.animate-shine {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shineSweep 2s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+/* 3D效果 */
+.animate-float-3d {
+  animation: float3D 6s ease-in-out infinite;
+}
+
+.animate-swing-3d {
+  animation: swing3D 4s ease-in-out infinite;
+}
+
+/* 加载 */
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* 进度条光效动画 */
+@keyframes progressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+/* 入场动画 */
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.5s var(--ease-spring) forwards;
+}
+
+.animate-slide-in-bottom {
+  animation: slideInBottom 0.5s var(--ease-out-expo) forwards;
+}
+
+/* ============== 交错延迟工具类 ============== */
+
+.stagger-1 { animation-delay: 30ms; }
+.stagger-2 { animation-delay: 60ms; }
+.stagger-3 { animation-delay: 90ms; }
+.stagger-4 { animation-delay: 120ms; }
+.stagger-5 { animation-delay: 150ms; }
+.stagger-6 { animation-delay: 180ms; }
+.stagger-7 { animation-delay: 210ms; }
+.stagger-8 { animation-delay: 240ms; }
+.stagger-9 { animation-delay: 270ms; }
+.stagger-10 { animation-delay: 300ms; }
+
+/* ============== 按钮交互增强 ============== */
+
+/* 交互式按钮基础样式 */
+.btn-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s var(--ease-standard);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.btn-interactive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.3), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.btn-interactive:hover::before {
+  opacity: 1;
+}
+
+.btn-interactive:active {
+  animation: btnElasticTap 0.4s var(--ease-spring);
+}
+
+/* 卡片交互 */
+.card-interactive {
+  transition: all 0.4s var(--ease-out-expo);
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+}
+
+.card-interactive:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* 涟漪容器 */
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
+  animation: rippleExpand 0.6s var(--ease-out-expo) forwards;
+  pointer-events: none;
+}
+
+/* 磁吸按钮 */
+.btn-magnetic {
+  transition: transform 0.2s var(--ease-out-expo);
+}
+
+/* ============== 滚动动画触发 ============== */
+
+.scroll-animate {
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(4px);
+  transition: all 0.6s var(--ease-out-expo);
+}
+
+.scroll-animate.visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* ============== 手势状态 ============== */
+
+.gesture-dragging {
+  animation: dragStart 0.3s var(--ease-out-expo) forwards;
+  cursor: grabbing;
+}
+
+.gesture-released {
+  animation: dragEnd 0.4s var(--ease-spring) forwards;
+}
+
+/* ============== 性能优化 ============== */
+
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+.will-change-filter {
+  will-change: filter;
+}
+
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* ============== 高级滑动动画 ============== */
+
+/* 滑动进入 - 从右到左（带动态模糊） */
+@keyframes slideInFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(100px);
+    filter: blur(12px);
+  }
+  40% {
+    filter: blur(6px);
+  }
+  70% {
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* 滑动进入 - 从左到右 */
+@keyframes slideInFromLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-100px);
+    filter: blur(12px);
+  }
+  40% {
+    filter: blur(6px);
+  }
+  70% {
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* 滑动进入 - 从上到下 */
+@keyframes slideInFromTop {
+  0% {
+    opacity: 0;
+    transform: translateY(-60px);
+    filter: blur(8px);
+  }
+  50% {
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* 滑动离开 - 带动态模糊 */
+@keyframes slideOutToRight {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+  30% {
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100px);
+    filter: blur(12px);
+  }
+}
+
+@keyframes slideOutToLeft {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+  30% {
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100px);
+    filter: blur(12px);
+  }
+}
+
+/* 快速滑动模糊 */
+@keyframes quickSwipeBlur {
+  0% {
+    opacity: 0;
+    transform: translateX(80px) scale(0.95);
+    filter: blur(16px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateX(-5px) scale(1.01);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 反向快速滑动模糊 */
+@keyframes quickSwipeBlurReverse {
+  0% {
+    opacity: 0;
+    transform: translateX(-80px) scale(0.95);
+    filter: blur(16px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateX(5px) scale(1.01);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 滚动时动态模糊 - 用于滚动列表项 */
+@keyframes scrollMotionBlur {
+  0% {
+    filter: blur(0);
+    transform: translateY(0);
+  }
+  50% {
+    filter: blur(3px);
+  }
+  100% {
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* ============== 侧边栏专用动画 ============== */
+
+/* 侧边栏滑入 */
+@keyframes sidebarSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+    filter: blur(20px);
+  }
+  30% {
+    opacity: 0.5;
+    filter: blur(10px);
+  }
+  60% {
+    opacity: 0.9;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* 侧边栏滑出 */
+@keyframes sidebarSlideOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+  40% {
+    opacity: 0.7;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+    filter: blur(20px);
+  }
+}
+
+/* 侧边栏项目进入 */
+@keyframes sidebarItemEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px) scale(0.9);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ============== 卡片高级动画 ============== */
+
+/* 卡片弹性进入 */
+@keyframes cardBounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(50px);
+    filter: blur(15px);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08) translateY(-10px);
+    filter: blur(3px);
+  }
+  70% {
+    transform: scale(0.95) translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* 卡片3D翻转进入 */
+@keyframes cardFlipIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-90deg) scale(0.8);
+    filter: blur(8px);
+  }
+  50% {
+    opacity: 0.7;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 卡片旋转进入 */
+@keyframes cardRotateIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-10deg) scale(0.9) translateY(20px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0) scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ============== 设置面板动画 ============== */
+
+/* 设置项进入 */
+@keyframes settingItemSlide {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* 设置组展开 */
+@keyframes settingGroupExpand {
+  0% {
+    opacity: 0;
+    max-height: 0;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    max-height: 500px;
+    filter: blur(0);
+  }
+}
+
+/* ============== 输入框动画 ============== */
+
+/* 输入框聚焦 */
+@keyframes inputFocus {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
+  }
+  100% {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* 输入框错误抖动 */
+@keyframes inputErrorShake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+/* ============== 模态框动画 ============== */
+
+/* 模态框进入 - 从底部 */
+@keyframes modalSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(100%) scale(0.9);
+    filter: blur(10px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 模态框缩放进入 */
+@keyframes modalZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) translateY(50px);
+    filter: blur(12px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: scale(1.02) translateY(-5px);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ============== 菜单动画 ============== */
+
+/* 菜单项弹性进入 */
+@keyframes menuItemBounce {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.8);
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateX(5px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 菜单展开 */
+@keyframes menuExpand {
+  0% {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-10px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    max-height: 600px;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ============== 工具类 - 高级滑动 ============== */
+
+.animate-slide-in-right {
+  animation: slideInFromRight 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-slide-in-left {
+  animation: slideInFromLeft 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-slide-in-top {
+  animation: slideInFromTop 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-slide-out-right {
+  animation: slideOutToRight 0.4s var(--ease-accelerate) forwards;
+}
+
+.animate-slide-out-left {
+  animation: slideOutToLeft 0.4s var(--ease-accelerate) forwards;
+}
+
+.animate-quick-swipe {
+  animation: quickSwipeBlur 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-quick-swipe-reverse {
+  animation: quickSwipeBlurReverse 0.4s var(--ease-out-expo) forwards;
+}
+
+/* 侧边栏 */
+.animate-sidebar-in {
+  animation: sidebarSlideIn 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-sidebar-out {
+  animation: sidebarSlideOut 0.4s var(--ease-accelerate) forwards;
+}
+
+.animate-sidebar-item {
+  animation: sidebarItemEnter 0.35s var(--ease-out-expo) forwards;
+}
+
+/* 卡片高级 */
+.animate-card-bounce {
+  animation: cardBounceIn 0.6s var(--ease-spring) forwards;
+}
+
+.animate-card-flip {
+  animation: cardFlipIn 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-card-rotate {
+  animation: cardRotateIn 0.4s var(--ease-out-expo) forwards;
+}
+
+/* 设置 */
+.animate-setting-item {
+  animation: settingItemSlide 0.35s var(--ease-out-expo) forwards;
+}
+
+/* 模态框 */
+.animate-modal-slide {
+  animation: modalSlideUp 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-modal-zoom {
+  animation: modalZoomIn 0.45s var(--ease-spring) forwards;
+}
+
+/* 菜单 */
+.animate-menu-item {
+  animation: menuItemBounce 0.4s var(--ease-spring) forwards;
+}
+
+.animate-menu-expand {
+  animation: menuExpand 0.35s var(--ease-out-expo) forwards;
+}
+
+/* ============== 滚动容器动态模糊 ============== */
+
+.scroll-motion-container {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-motion-container::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.scroll-motion-container.is-scrolling::after {
+  opacity: 1;
+  backdrop-filter: blur(2px);
+}
+
+/* ============== 底部导航高斯模糊增强 ============== */
+
+/* 液态玻璃底部导航 — 顶缘镜面高光 + 深度悬浮影 */
+.nav-glass {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.055),
+    rgba(255, 255, 255, 0.028) 60%,
+    rgba(255, 255, 255, 0.04)
+  );
+  backdrop-filter: blur(28px) saturate(170%) brightness(1.06);
+  -webkit-backdrop-filter: blur(28px) saturate(170%) brightness(1.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    /* 顶缘镜面高光 — 玻璃捕捉环境光 */
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
+    /* 顶缘微弱色散 */
+    inset 0 0 12px rgba(200, 155, 92, 0.045),
+    /* 悬浮深度影 */
+    0 -8px 32px rgba(0, 0, 0, 0.55),
+    0 -2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ============== 页面容器动画 ============== */
+
+.page-container {
+  animation: pageEnter3D 0.45s var(--ease-out-expo) forwards;
+}
+
+.page-container-slide {
+  animation: slideInFromRight 0.45s var(--ease-out-expo) forwards;
+}
+
+/* ============== 内容区域动画 ============== */
+
+.content-fade-in {
+  animation: fadeInUp 0.5s var(--ease-out-expo) forwards;
+}
+
+.content-stagger > * {
+  opacity: 0;
+  animation: listItemEnter 0.4s var(--ease-out-expo) forwards;
+}
+
+.content-stagger > *:nth-child(1) { animation-delay: 30ms; }
+.content-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.content-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.content-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.content-stagger > *:nth-child(5) { animation-delay: 150ms; }
+.content-stagger > *:nth-child(6) { animation-delay: 180ms; }
+.content-stagger > *:nth-child(7) { animation-delay: 210ms; }
+.content-stagger > *:nth-child(8) { animation-delay: 240ms; }
+.content-stagger > *:nth-child(9) { animation-delay: 270ms; }
+.content-stagger > *:nth-child(10) { animation-delay: 300ms; }
+
+/* ============== 页面过渡动画增强 ============== */
+
+/* 页面进入 - 带动态模糊 */
+@keyframes pageEnterWithBlur {
+  0% {
+    opacity: 0;
+    transform: translateX(40px) scale(0.98);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateX(-5px) scale(1.01);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 页面退出 */
+@keyframes pageExitWithBlur {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-30px) scale(0.98);
+    filter: blur(6px);
+  }
+}
+
+/* 缩放进入 */
+@keyframes scaleEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(10px);
+  }
+  70% {
+    opacity: 0.95;
+    transform: scale(1.02);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 翻转进入 */
+@keyframes flipEnter {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) rotateY(-15deg) translateX(-30px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(800px) rotateY(0) translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* 动画类 */
+.animate-page-enter {
+  animation: pageEnterWithBlur 0.45s var(--ease-out-expo) forwards;
+}
+
+.animate-page-exit {
+  animation: pageExitWithBlur 0.35s var(--ease-accelerate) forwards;
+}
+
+.animate-scale-enter {
+  animation: scaleEnter 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-flip-enter {
+  animation: flipEnter 0.45s var(--ease-out-expo) forwards;
+}
+
+/* ============== 按钮切换动画增强 ============== */
+
+/* iOS风格分段控件滑动指示器 */
+@keyframes tabIndicatorSlide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--indicator-offset, 0));
+  }
+}
+
+/* 标签页按钮过渡 */
+.tab-button-smooth {
+  transition: all 0.3s var(--ease-out-expo);
+}
+
+.tab-button-smooth:active {
+  transform: scale(0.95);
+}
+
+/* 滑动指示器 */
+.tab-indicator {
+  transition: left 0.35s var(--ease-out-expo), width 0.35s var(--ease-out-expo);
+}
+
+/* 下划线滑动 */
+.underline-indicator {
+  transition: left 0.35s var(--ease-out-expo), width 0.35s var(--ease-out-expo);
+}
+
+/* 药丸按钮动画 */
+.pill-button {
+  transition: all 0.3s var(--ease-out-expo);
+}
+
+.pill-button:active {
+  transform: scale(0.95);
+}
+
+/* ============== 卡片点击涟漪动画 ============== */
+
+@keyframes cardRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+.card-ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
+  animation: cardRipple 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ============== 帖子卡片交互增强 ============== */
+
+.post-card-interactive {
+  transition: transform 0.2s var(--ease-spring), 
+              opacity 0.15s ease, 
+              filter 0.15s ease,
+              box-shadow 0.3s var(--ease-out-expo);
+  will-change: transform, opacity, filter;
+}
+
+.post-card-interactive:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+  filter: blur(0.5px);
+}
+
+.post-card-interactive:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* ============== 自定义滑块样式 ============== */
+
+/* 滑块轨道 */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: #e5e7eb;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1f2937;
+  margin-top: -6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s var(--ease-spring), box-shadow 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: #e5e7eb;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1f2937;
+  border: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s var(--ease-spring), box-shadow 0.15s ease;
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"]::-moz-range-thumb:active {
+  transform: scale(0.95);
+}
+
+/* ============== 超强动画升级 - Ultra Animation System ============== */
+
+/* 超级弹性进入 */
+@keyframes ultraBounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) translateY(100px) rotate(-10deg);
+    filter: blur(20px);
+  }
+  40% {
+    opacity: 0.6;
+    transform: scale(1.15) translateY(-30px) rotate(3deg);
+    filter: blur(6px);
+  }
+  60% {
+    transform: scale(0.9) translateY(10px) rotate(-1deg);
+    filter: blur(2px);
+  }
+  80% {
+    transform: scale(1.05) translateY(-5px) rotate(0.5deg);
+    filter: blur(0.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+/* 超级缩放冲击波 */
+@keyframes ultraScaleShock {
+  0% {
+    opacity: 0;
+    transform: scale(0) translateZ(-200px);
+    filter: blur(30px);
+  }
+  30% {
+    opacity: 0.5;
+    transform: scale(1.3) translateZ(50px);
+    filter: blur(8px);
+  }
+  50% {
+    transform: scale(0.85) translateZ(-20px);
+    filter: blur(3px);
+  }
+  70% {
+    transform: scale(1.08) translateZ(10px);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+    filter: blur(0);
+  }
+}
+
+/* 超级3D翻转进入 */
+@keyframes ultra3DFlip {
+  0% {
+    opacity: 0;
+    transform: perspective(2000px) rotateX(-90deg) rotateY(-30deg) translateZ(300px) scale(0.5);
+    filter: blur(15px);
+  }
+  40% {
+    opacity: 0.7;
+    transform: perspective(2000px) rotateX(15deg) rotateY(10deg) translateZ(20px) scale(1.1);
+    filter: blur(4px);
+  }
+  70% {
+    transform: perspective(2000px) rotateX(-5deg) rotateY(-3deg) translateZ(-10px) scale(0.97);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(2000px) rotateX(0deg) rotateY(0deg) translateZ(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 超级扭曲进入 */
+@keyframes ultraTwist {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-180deg) skewX(-30deg) skewY(-30deg);
+    filter: blur(25px);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2) rotate(20deg) skewX(10deg) skewY(5deg);
+    filter: blur(5px);
+  }
+  75% {
+    transform: scale(0.95) rotate(-5deg) skewX(-2deg) skewY(-2deg);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) skewX(0deg) skewY(0deg);
+    filter: blur(0);
+  }
+}
+
+/* 超级螺旋进入 */
+@keyframes ultraSpiral {
+  0% {
+    opacity: 0;
+    transform: translateX(200px) translateY(-200px) rotate(720deg) scale(0);
+    filter: blur(30px);
+  }
+  40% {
+    opacity: 0.5;
+    transform: translateX(-30px) translateY(30px) rotate(-60deg) scale(1.2);
+    filter: blur(6px);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translateX(10px) translateY(-10px) rotate(15deg) scale(0.95);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 超级透视冲刺 */
+@keyframes ultraPerspectiveDash {
+  0% {
+    opacity: 0;
+    transform: perspective(500px) translateZ(800px) rotateX(45deg) rotateY(45deg);
+    filter: blur(40px);
+  }
+  50% {
+    opacity: 0.7;
+    transform: perspective(500px) translateZ(-50px) rotateX(-10deg) rotateY(-10deg);
+    filter: blur(5px);
+  }
+  80% {
+    transform: perspective(500px) translateZ(10px) rotateX(3deg) rotateY(3deg);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(500px) translateZ(0) rotateX(0deg) rotateY(0deg);
+    filter: blur(0);
+  }
+}
+
+/* 超级粒子爆炸效果 */
+@keyframes ultraParticleExplode {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+    clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%);
+    filter: blur(20px);
+  }
+  30% {
+    opacity: 0.6;
+    clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 0.9;
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: none;
+    filter: blur(0);
+  }
+}
+
+/* ============== 超强动态模糊效果 ============== */
+
+/* 超级水平动态模糊 */
+@keyframes ultraMotionBlurX {
+  0% {
+    opacity: 0;
+    transform: translateX(-150px) scaleX(1.5);
+    filter: blur(0px) drop-shadow(-20px 0 30px rgba(0,0,0,0.3));
+  }
+  30% {
+    opacity: 0.6;
+    transform: translateX(30px) scaleX(1.1);
+    filter: blur(8px) drop-shadow(-5px 0 10px rgba(0,0,0,0.2));
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateX(-10px) scaleX(0.98);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+    filter: blur(0);
+  }
+}
+
+/* 超级垂直动态模糊 */
+@keyframes ultraMotionBlurY {
+  0% {
+    opacity: 0;
+    transform: translateY(-150px) scaleY(1.5);
+    filter: blur(0px) drop-shadow(0 -20px 30px rgba(0,0,0,0.3));
+  }
+  30% {
+    opacity: 0.6;
+    transform: translateY(30px) scaleY(1.1);
+    filter: blur(8px) drop-shadow(0 -5px 10px rgba(0,0,0,0.2));
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateY(-10px) scaleY(0.98);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    filter: blur(0);
+  }
+}
+
+/* 超级螺旋模糊 */
+@keyframes ultraSpiralBlur {
+  0% {
+    opacity: 0;
+    transform: rotate(-360deg) scale(0) translate(100px, -100px);
+    filter: blur(40px);
+  }
+  40% {
+    opacity: 0.5;
+    transform: rotate(60deg) scale(1.3) translate(-20px, 20px);
+    filter: blur(10px);
+  }
+  70% {
+    opacity: 0.9;
+    transform: rotate(-15deg) scale(0.95) translate(5px, -5px);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1) translate(0, 0);
+    filter: blur(0);
+  }
+}
+
+/* ============== 超强高斯模糊效果 ============== */
+
+/* 超级毛玻璃 - 最高透明度 */
+.glass-ultra-pro {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(60px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(60px) saturate(200%) brightness(1.05);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* 超级毛玻璃暗色 */
+.glass-ultra-dark-pro {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(60px) saturate(180%) brightness(0.95);
+  -webkit-backdrop-filter: blur(60px) saturate(180%) brightness(0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+/* 彩虹毛玻璃 */
+.glass-rainbow {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 100, 100, 0.3),
+    rgba(255, 200, 100, 0.3),
+    rgba(100, 255, 100, 0.3),
+    rgba(100, 200, 255, 0.3),
+    rgba(200, 100, 255, 0.3)
+  );
+  backdrop-filter: blur(50px) saturate(200%);
+  -webkit-backdrop-filter: blur(50px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* 动态模糊背景 */
+@keyframes blurBackgroundPulse {
+  0%, 100% {
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
+  50% {
+    backdrop-filter: blur(35px) saturate(180%);
+    -webkit-backdrop-filter: blur(35px) saturate(180%);
+  }
+}
+
+.glass-pulse {
+  animation: blurBackgroundPulse 4s ease-in-out infinite;
+}
+
+/* ============== 超强按钮效果 ============== */
+
+/* 超级3D按钮 */
+.btn-ultra-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.4s var(--ease-out-expo);
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.15),
+    0 5px 15px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-ultra-3d:hover {
+  transform: translateY(-3px) rotateX(-3deg) rotateY(3deg);
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.2),
+    0 10px 25px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn-ultra-3d:active {
+  transform: translateY(2px) rotateX(2deg) rotateY(-2deg) scale(0.98);
+  box-shadow: 
+    0 5px 15px rgba(0, 0, 0, 0.15),
+    0 2px 8px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* 超级发光按钮 */
+@keyframes ultraGlowPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px currentColor,
+      0 0 15px currentColor,
+      0 0 30px currentColor,
+      0 0 50px transparent;
+  }
+  50% {
+    box-shadow: 
+      0 0 10px currentColor,
+      0 0 30px currentColor,
+      0 0 60px currentColor,
+      0 0 100px currentColor;
+  }
+}
+
+.btn-ultra-glow {
+  animation: ultraGlowPulse 2s ease-in-out infinite;
+}
+
+/* 超级涟漪效果 */
+@keyframes ultraRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.8;
+    filter: blur(0);
+  }
+  50% {
+    filter: blur(3px);
+  }
+  100% {
+    transform: scale(6);
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+/* 超级磁性按钮 */
+.btn-ultra-magnetic {
+  transition: transform 0.15s var(--ease-out-expo);
+  will-change: transform;
+}
+
+.btn-ultra-magnetic:hover {
+  transition-duration: 0.3s;
+}
+
+/* ============== 超强卡片效果 ============== */
+
+/* 超级3D卡片悬停 */
+.card-ultra-3d {
+  transition: all 0.5s var(--ease-out-expo);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.card-ultra-3d:hover {
+  transform: perspective(1000px) rotateX(3deg) rotateY(-3deg) translateZ(20px) scale(1.02);
+  box-shadow: 
+    0 30px 60px rgba(0, 0, 0, 0.15),
+    0 15px 30px rgba(0, 0, 0, 0.1),
+    -5px 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.card-ultra-3d:active {
+  transform: perspective(1000px) rotateX(-1deg) rotateY(1deg) translateZ(5px) scale(0.99);
+}
+
+/* 超级卡片光效 */
+@keyframes ultraCardShine {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.card-ultra-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-ultra-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.5) 45%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0.5) 55%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  animation: ultraCardShine 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 超级卡片浮动 */
+@keyframes ultraCardFloat {
+  0%, 100% {
+    transform: translateY(0) rotateX(0) rotateY(0);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+  }
+  25% {
+    transform: translateY(-8px) rotateX(2deg) rotateY(-2deg);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+  }
+  50% {
+    transform: translateY(-5px) rotateX(-1deg) rotateY(1deg);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+  }
+  75% {
+    transform: translateY(-10px) rotateX(1deg) rotateY(-1deg);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.18);
+  }
+}
+
+.card-ultra-float {
+  animation: ultraCardFloat 6s ease-in-out infinite;
+}
+
+/* ============== 超强列表动画 ============== */
+
+/* 超级列表项交错 */
+@keyframes ultraListItemEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50px) translateY(30px) scale(0.8) rotate(-5deg);
+    filter: blur(15px);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(10px) translateY(-10px) scale(1.05) rotate(2deg);
+    filter: blur(3px);
+  }
+  80% {
+    opacity: 0.95;
+    transform: translateX(-5px) translateY(3px) scale(0.98) rotate(-0.5deg);
+    filter: blur(0.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+.animate-ultra-list-item {
+  animation: ultraListItemEnter 0.6s var(--ease-out-expo) forwards;
+}
+
+/* 超级交错延迟 */
+.ultra-stagger > *:nth-child(1) { animation-delay: 50ms; }
+.ultra-stagger > *:nth-child(2) { animation-delay: 100ms; }
+.ultra-stagger > *:nth-child(3) { animation-delay: 150ms; }
+.ultra-stagger > *:nth-child(4) { animation-delay: 200ms; }
+.ultra-stagger > *:nth-child(5) { animation-delay: 250ms; }
+.ultra-stagger > *:nth-child(6) { animation-delay: 300ms; }
+.ultra-stagger > *:nth-child(7) { animation-delay: 350ms; }
+.ultra-stagger > *:nth-child(8) { animation-delay: 400ms; }
+.ultra-stagger > *:nth-child(9) { animation-delay: 450ms; }
+.ultra-stagger > *:nth-child(10) { animation-delay: 500ms; }
+.ultra-stagger > *:nth-child(11) { animation-delay: 550ms; }
+.ultra-stagger > *:nth-child(12) { animation-delay: 600ms; }
+.ultra-stagger > *:nth-child(n+13) { animation-delay: 650ms; }
+
+/* ============== 超强页面过渡 ============== */
+
+/* 超级页面进入 */
+@keyframes ultraPageEnter {
+  0% {
+    opacity: 0;
+    transform: perspective(1500px) translateZ(500px) rotateY(-20deg) translateX(100px) scale(0.8);
+    filter: blur(25px);
+  }
+  30% {
+    opacity: 0.5;
+    transform: perspective(1500px) translateZ(-50px) rotateY(10deg) translateX(-20px) scale(1.1);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 0.85;
+    transform: perspective(1500px) translateZ(10px) rotateY(-3deg) translateX(5px) scale(0.98);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1500px) translateZ(0) rotateY(0deg) translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-ultra-page-enter {
+  animation: ultraPageEnter 0.7s var(--ease-out-expo) forwards;
+}
+
+/* 超级模态框进入 */
+@keyframes ultraModalEnter {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(45deg) translateY(200px) scale(0.5);
+    filter: blur(30px);
+  }
+  40% {
+    opacity: 0.6;
+    transform: perspective(1000px) rotateX(-10deg) translateY(-30px) scale(1.1);
+    filter: blur(6px);
+  }
+  70% {
+    opacity: 0.9;
+    transform: perspective(1000px) rotateX(3deg) translateY(10px) scale(0.97);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-ultra-modal {
+  animation: ultraModalEnter 0.55s var(--ease-spring) forwards;
+}
+
+/* ============== 超强反馈动画 ============== */
+
+/* 超级成功动画 */
+@keyframes ultraSuccess {
+  0% {
+    transform: scale(0) rotate(-180deg);
+    filter: blur(20px);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.3) rotate(20deg);
+    filter: blur(5px);
+    opacity: 0.7;
+  }
+  60% {
+    transform: scale(0.9) rotate(-10deg);
+    filter: blur(1px);
+  }
+  80% {
+    transform: scale(1.1) rotate(5deg);
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+/* 超级错误抖动 */
+@keyframes ultraErrorShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  10% { transform: translateX(-15px) rotate(-3deg); }
+  20% { transform: translateX(15px) rotate(3deg); }
+  30% { transform: translateX(-12px) rotate(-2deg); }
+  40% { transform: translateX(12px) rotate(2deg); }
+  50% { transform: translateX(-8px) rotate(-1deg); }
+  60% { transform: translateX(8px) rotate(1deg); }
+  70% { transform: translateX(-5px) rotate(-0.5deg); }
+  80% { transform: translateX(5px) rotate(0.5deg); }
+  90% { transform: translateX(-2px) rotate(0deg); }
+}
+
+/* 超级心跳 */
+@keyframes ultraHeartbeat {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.4); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.3); }
+  40% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  60% { transform: scale(1); }
+}
+
+/* ============== 超强加载动画 ============== */
+
+/* 超级轨道加载 */
+@keyframes ultraOrbitLoad {
+  0% {
+    transform: rotate(0deg) translateX(30px) rotate(0deg);
+    filter: blur(0);
+  }
+  25% {
+    transform: rotate(90deg) translateX(30px) rotate(-90deg);
+    filter: blur(2px);
+  }
+  50% {
+    transform: rotate(180deg) translateX(30px) rotate(-180deg);
+    filter: blur(0);
+  }
+  75% {
+    transform: rotate(270deg) translateX(30px) rotate(-270deg);
+    filter: blur(2px);
+  }
+  100% {
+    transform: rotate(360deg) translateX(30px) rotate(-360deg);
+    filter: blur(0);
+  }
+}
+
+/* 超级波浪加载 */
+@keyframes ultraWaveLoad {
+  0%, 100% {
+    transform: scaleY(0.3);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1.2);
+    opacity: 1;
+  }
+}
+
+/* ============== 动画工具类 ============== */
+
+/* 超级动画类 */
+.animate-ultra-bounce { animation: ultraBounceIn 0.7s var(--ease-spring) forwards; }
+.animate-ultra-shock { animation: ultraScaleShock 0.6s var(--ease-out-expo) forwards; }
+.animate-ultra-flip { animation: ultra3DFlip 0.65s var(--ease-out-expo) forwards; }
+.animate-ultra-twist { animation: ultraTwist 0.7s var(--ease-out-expo) forwards; }
+.animate-ultra-spiral { animation: ultraSpiral 0.75s var(--ease-out-expo) forwards; }
+.animate-ultra-dash { animation: ultraPerspectiveDash 0.6s var(--ease-out-expo) forwards; }
+.animate-ultra-explode { animation: ultraParticleExplode 0.65s var(--ease-out-expo) forwards; }
+.animate-ultra-blur-x { animation: ultraMotionBlurX 0.5s var(--ease-out-expo) forwards; }
+.animate-ultra-blur-y { animation: ultraMotionBlurY 0.5s var(--ease-out-expo) forwards; }
+.animate-ultra-blur-spiral { animation: ultraSpiralBlur 0.6s var(--ease-out-expo) forwards; }
+
+/* 超级反馈类 */
+.animate-ultra-success { animation: ultraSuccess 0.6s var(--ease-spring) forwards; }
+.animate-ultra-error { animation: ultraErrorShake 0.6s ease-in-out; }
+.animate-ultra-heartbeat { animation: ultraHeartbeat 1s ease-in-out infinite; }
+
+/* 超级加载类 */
+.animate-ultra-orbit { animation: ultraOrbitLoad 1.5s linear infinite; }
+.animate-ultra-wave { animation: ultraWaveLoad 1s ease-in-out infinite; }
+
+/* ============== 性能优化标记 ============== */
+
+.gpu-intensive {
+  transform: translateZ(0);
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-backface-visibility: hidden;
+}
+
+.force-gpu {
+  transform: translate3d(0, 0, 0);
+  perspective: 1000px;
+  backface-visibility: hidden;
+}
+
+/* 减少动画（无障碍） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ====== 桌面端布局优化 ====== */
+/* 在桌面端 ResponsiveLayout 内，隐藏页面自带的 sticky header（避免与桌面顶栏重复） */
+@media (min-width: 1024px) {
+  [data-desktop-content] > .min-h-screen > .sticky.top-0,
+  [data-desktop-content] > .sticky.top-0 {
+    display: none !important;
+  }
+  /* 桌面端移除页面内 max-w-2xl 限制，使用完整宽度 */
+  [data-desktop-content] .max-w-2xl.mx-auto {
+    max-width: 100% !important;
+  }
+  /* 桌面端适当放宽 max-w-4xl */
+  [data-desktop-content] .max-w-4xl.mx-auto {
+    max-width: 100% !important;
+  }
+  /* 桌面端帖子网格改为多列 */
+  [data-desktop-content] .space-y-3 > .bg-white {
+    border-radius: 12px;
+  }
+}
+
+/* ============== 隐藏外部平台注入的代码徽章 ============== */
+/* 隐藏 code-coding-badge 徽章元素（外部平台注入） */
+#code-coding-badge,
+a[id="code-coding-badge"],
+[data-id="code-coding-badge"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 隐藏所有指向 code.cdzx.cn 的外链徽章 */
+a[href*="code.cdzx.cn"],
+a[href*="coze_coding"] {
+  display: none !important;
+}
+
+/* 隐藏 fixed 定位的徽章类元素（右下角） */
+.fixed.bottom-\[24px\].right-\[24px\].z-\[2147483647\] {
+  display: none !important;
+}
+
+/* ============== 统一加载动画关键帧 ============== */
+
+/* 加载环旋转 - 用于 PageLoader 和 PulseLoader */
+@keyframes loading-ring {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.05);
+    opacity: 0.8;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* 加载脉冲 - 用于中心点 */
+@keyframes loading-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
+}
+
+/* 弹跳动画 - 用于 DotsLoader */
+@keyframes loading-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.6;
+  }
+  40% {
+    transform: translateY(-6px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* 闪光效果 - 用于骨架屏 */
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 进度条动画 - 用于不确定进度的加载 */
+@keyframes loading-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+/* 波浪动画 - 用于列表加载 */
+@keyframes loading-wave {
+  0%, 100% {
+    transform: scaleY(0.5);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* 呼吸光晕 - 用于全屏加载背景 */
+@keyframes loading-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.2), 0 0 40px rgba(244, 63, 94, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.4), 0 0 60px rgba(244, 63, 94, 0.2);
+  }
+}
+
+/* 渐入上浮 - 用于骨架屏条目 */
+@keyframes skeleton-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tailwind 动画工具类 */
+@layer utilities {
+  .animate-loading-ring {
+    animation: loading-ring 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  
+  .animate-loading-pulse {
+    animation: loading-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  .animate-loading-bounce {
+    animation: loading-bounce 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  
+  .animate-shimmer {
+    animation: shimmer 2s linear infinite;
+  }
+  
+  .animate-loading-progress {
+    animation: loading-progress 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  
+  .animate-loading-wave {
+    animation: loading-wave 1.2s ease-in-out infinite;
+  }
+  
+  .animate-loading-glow {
+    animation: loading-glow 2s ease-in-out infinite;
+  }
+  
+  .animate-skeleton-fade-in {
+    animation: skeleton-fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+/* ============================================================
+   Liquid Glass 光学系统 (Liquid Glass Optical System)
+   模拟真实玻璃的物理光学特性：
+   - 背景折射 (SVG displacement refraction, Chrome/Edge)
+   - 镜面高光 (Specular highlights, 非对称四边)
+   - 色散边缘 (Chromatic dispersion, 玻璃棱镜效应)
+   - 内部体积光 (Internal volume glow)
+   - 悬停光流 (Hover light sweep)
+   ============================================================ */
+
+/* ---------- 基础玻璃材质 ---------- */
+.lg {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.045) 40%,
+    rgba(255, 255, 255, 0.028) 100%
+  );
+  backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  /* 镜面高光系统：顶边受光最亮、左右受侧光、底部反射光最弱 */
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.07),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.16),
+    inset -1.5px 0 1px -1px rgba(255, 255, 255, 0.16),
+    inset 0 0 28px rgba(255, 255, 255, 0.035),
+    0 10px 36px -8px rgba(0, 0, 0, 0.55),
+    0 2px 8px -2px rgba(0, 0, 0, 0.4);
+}
+
+/* 真实折射：SVG 位移滤镜（仅 Chrome/Edge 支持 backdrop-filter url()） */
+@supports (backdrop-filter: url(#liquid-glass-refraction)) {
+  .lg {
+    backdrop-filter: url(#liquid-glass-refraction) blur(22px) saturate(180%) brightness(1.08);
+  }
+  .lg-strong {
+    backdrop-filter: url(#liquid-glass-refraction-strong) blur(32px) saturate(200%) brightness(1.1);
+  }
+}
+
+/* 顶面光斑：玻璃上表面的椭圆形高光反射 */
+.lg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      120% 60% at 18% 0%,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 38%,
+      transparent 65%
+    );
+  opacity: 1;
+}
+
+/* 悬停光流：一道斜向高光扫过玻璃表面 */
+.lg-interactive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.09) 44%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.09) 56%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-interactive:hover::after {
+  transform: translateX(130%);
+}
+
+/* 悬停时增强镜面高光与浮起 */
+.lg-interactive {
+  transition:
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.lg-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.09),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.2),
+    inset -1.5px 0 1px -1px rgba(255, 255, 255, 0.2),
+    inset 0 0 34px rgba(255, 255, 255, 0.05),
+    0 16px 48px -10px rgba(0, 0, 0, 0.6),
+    0 4px 12px -3px rgba(0, 0, 0, 0.45);
+}
+
+.lg-interactive:active {
+  transform: scale(0.985);
+}
+
+/* ---------- 强度变体 ---------- */
+.lg-strong {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(32px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.2),
+    inset -1.5px 0 1px -1px rgba(255, 255, 255, 0.2),
+    inset 0 0 32px rgba(255, 255, 255, 0.04),
+    0 14px 44px -10px rgba(0, 0, 0, 0.6);
+}
+
+.lg-soft {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0.5px -0.5px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+    inset 1px 0 1px -1px rgba(255, 255, 255, 0.1),
+    inset -1px 0 1px -1px rgba(255, 255, 255, 0.1),
+    0 6px 24px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 琥珀强调玻璃（品牌主色） ---------- */
+.lg-accent {
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  color: #f5ead8;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease,
+    filter 0.2s ease;
+  background: linear-gradient(
+    135deg,
+    rgba(200, 155, 92, 0.22) 0%,
+    rgba(200, 155, 92, 0.12) 50%,
+    rgba(184, 137, 60, 0.1) 100%
+  );
+  border: 1px solid rgba(232, 190, 128, 0.32);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 236, 200, 0.5),
+    inset 0 -1px 1px rgba(255, 220, 160, 0.1),
+    inset 1.5px 0 1px -1px rgba(255, 220, 160, 0.18),
+    inset -1.5px 0 1px -1px rgba(255, 220, 160, 0.18),
+    inset 0 0 26px rgba(200, 155, 92, 0.1),
+    0 10px 36px -8px rgba(0, 0, 0, 0.55),
+    0 0 24px -6px rgba(200, 155, 92, 0.25);
+}
+
+.lg-accent:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.15);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 236, 200, 0.65),
+    inset 0 -1px 1px rgba(255, 220, 160, 0.14),
+    inset 1.5px 0 1px -1px rgba(255, 220, 160, 0.24),
+    inset -1.5px 0 1px -1px rgba(255, 220, 160, 0.24),
+    inset 0 0 30px rgba(200, 155, 92, 0.16),
+    0 14px 44px -8px rgba(0, 0, 0, 0.6),
+    0 0 34px -6px rgba(200, 155, 92, 0.4);
+}
+
+.lg-accent:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.lg-accent::before {
+  background:
+    radial-gradient(
+      120% 60% at 18% 0%,
+      rgba(255, 240, 214, 0.2) 0%,
+      rgba(255, 220, 160, 0.06) 38%,
+      transparent 65%
+    );
+}
+
+/* ---------- 图标按钮玻璃（圆形高光顶点） ---------- */
+.lg-icon-btn {
+  border-radius: 9999px;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #cfc9bf;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 60%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 1px 0 1px -1px rgba(255, 255, 255, 0.12),
+    inset -1px 0 1px -1px rgba(255, 255, 255, 0.12),
+    0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.lg-icon-btn:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.09) 60%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+    inset 1px 0 1px -1px rgba(255, 255, 255, 0.18),
+    inset -1px 0 1px -1px rgba(255, 255, 255, 0.18),
+    0 8px 24px -6px rgba(0, 0, 0, 0.5);
+}
+
+.lg-icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* ---------- 组件级玻璃 ---------- */
+
+/* 侧边栏玻璃：垂直一体，右缘带折射亮线 */
+.lg-sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.04) 30%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.28),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.12),
+    inset 0 0 40px rgba(255, 255, 255, 0.02),
+    8px 0 40px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* 顶栏玻璃：底缘折射亮线 */
+.lg-topbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 32px -8px rgba(0, 0, 0, 0.5);
+}
+
+/* 底部导航玻璃（移动端） */
+.lg-bottomnav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 -8px 36px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* 输入框玻璃：内凹感（反向高光） */
+.lg-input {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.lg-input:focus,
+.lg-input:focus-within {
+  border-color: rgba(232, 190, 128, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 3px rgba(200, 155, 92, 0.15),
+    0 0 20px -4px rgba(200, 155, 92, 0.3);
+}
+
+/* 主按钮玻璃：琥珀光芯 */
+.lg-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    160deg,
+    rgba(216, 170, 105, 0.92) 0%,
+    rgba(200, 155, 92, 0.85) 45%,
+    rgba(176, 132, 68, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 230, 185, 0.45);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 245, 225, 0.75),
+    inset 0 -2px 4px rgba(120, 80, 30, 0.35),
+    inset 0 0 14px rgba(255, 235, 200, 0.16),
+    0 6px 20px -4px rgba(200, 155, 92, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 2px rgba(90, 60, 20, 0.35);
+  transition: box-shadow 0.2s ease, transform 0.15s ease, filter 0.2s ease;
+}
+
+.lg-btn:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 245, 225, 0.85),
+    inset 0 -2px 4px rgba(120, 80, 30, 0.3),
+    inset 0 0 18px rgba(255, 235, 200, 0.2),
+    0 10px 28px -4px rgba(200, 155, 92, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.lg-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.96);
+}
+
+/* 次级玻璃按钮 */
+.lg-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0.5px -0.5px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+    0 3px 12px -3px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s ease;
+}
+
+.lg-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0.5px -0.5px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.07),
+    0 6px 18px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* 弹窗玻璃：最强强度 + 大阴影 */
+.lg-modal {
+  background: linear-gradient(
+    160deg,
+    rgba(38, 34, 28, 0.72) 0%,
+    rgba(26, 24, 22, 0.78) 100%
+  );
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.05);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.12),
+    inset -1.5px 0 1px -1px rgba(255, 255, 255, 0.12),
+    inset 0 0 40px rgba(255, 255, 255, 0.02),
+    0 24px 80px -12px rgba(0, 0, 0, 0.75),
+    0 8px 24px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* 胶囊标签玻璃 */
+.lg-pill {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0.5px -0.5px rgba(255, 255, 255, 0.32),
+    0 2px 8px -2px rgba(0, 0, 0, 0.3);
+}
+
+/* 分割线光边：玻璃之间的接缝光 */
+.lg-seam {
+  position: relative;
+}
+.lg-seam::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* ---------- 移动端性能优化 ---------- */
+@media (max-width: 1023px) {
+  .lg,
+  .lg-strong {
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+  }
+  .lg-interactive::after {
+    display: none; /* 触屏无 hover，去掉光流层节省合成开销 */
+  }
+}
+
+/* ---------- 尊重系统减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lg-interactive::after {
+    display: none;
+  }
+  .lg-interactive {
+    transition: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIQUID GLASS · 环境光晕场 (Ambient Aurora Field)
+   玻璃折射的"光源"——没有流动的光，玻璃只是一层磨砂
+   ═══════════════════════════════════════════════════════════════════ */
+
+.lg-ambient {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(200, 155, 92, 0.07), transparent 60%),
+    #080706;
+}
+
+.lg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+  opacity: 0.55;
+}
+
+/* 琥珀主光 — 缓慢漂移 */
+.lg-orb-1 {
+  width: 42rem;
+  height: 42rem;
+  top: -12rem;
+  left: 22%;
+  background: radial-gradient(
+    circle,
+    rgba(200, 155, 92, 0.16) 0%,
+    rgba(200, 155, 92, 0.05) 45%,
+    transparent 70%
+  );
+  animation: lg-drift-a 26s ease-in-out infinite alternate;
+}
+
+/* 冷调副光 — 对角呼吸 */
+.lg-orb-2 {
+  width: 36rem;
+  height: 36rem;
+  bottom: -8rem;
+  right: 8%;
+  background: radial-gradient(
+    circle,
+    rgba(122, 150, 184, 0.1) 0%,
+    rgba(122, 150, 184, 0.03) 50%,
+    transparent 72%
+  );
+  animation: lg-drift-b 32s ease-in-out infinite alternate;
+}
+
+/* 微弱暖光 — 中央点缀 */
+.lg-orb-3 {
+  width: 28rem;
+  height: 28rem;
+  top: 40%;
+  left: 55%;
+  background: radial-gradient(
+    circle,
+    rgba(224, 168, 82, 0.07) 0%,
+    transparent 65%
+  );
+  animation: lg-drift-c 38s ease-in-out infinite alternate;
+}
+
+@keyframes lg-drift-a {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(6rem, 4rem) scale(1.12); }
+  100% { transform: translate(-3rem, 7rem) scale(0.95); }
+}
+
+@keyframes lg-drift-b {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-8rem, -6rem) scale(1.18); }
+}
+
+@keyframes lg-drift-c {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  100% { transform: translate(4rem, -5rem) scale(1.1); opacity: 0.75; }
+}
+
+/* 边缘压暗 — 聚焦中心，强化玻璃的"悬浮"感 */
+.lg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 45%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.42) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-orb { animation: none; }
+}
+
+/* 琥珀染色玻璃面板 — 用于运营位/高亮卡片 */
+.lg-accent-tint {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(200, 155, 92, 0.1) 0%,
+    rgba(200, 155, 92, 0.03) 55%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(200, 155, 92, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 24px rgba(200, 155, 92, 0.05),
+    0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* 代码块玻璃 — 深色内嵌面板 */
+.lg-code {
+  background: rgba(8, 7, 6, 0.55);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 琥珀玻璃气泡 — 聊天消息（自己的消息）*/
+.lg-accent-bubble {
+  background: linear-gradient(150deg, rgba(200, 155, 92, 0.92), rgba(176, 130, 68, 0.88));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(120, 85, 40, 0.3),
+    0 4px 16px rgba(200, 155, 92, 0.18);
+}
+
+/* 底部导航凸起态（滚动时增强悬浮） */
+.lg-bottomnav-raised {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border-top-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 -12px 44px -8px rgba(0, 0, 0, 0.65),
+    0 -2px 12px -4px rgba(200, 155, 92, 0.08);
+}

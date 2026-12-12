@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>规则配置 · AEGIS 安全中心</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色（琥珀金 · 烬火社区） === */
+      --color-primary:              #f59e0b;
+      --color-primary-container:    #382a10;
+      --color-on-primary:           #0f1117;
+      /* === 背景 / 表面（深色层级链） === */
+      --color-background:                 #0f1117;
+      --color-surface-container-lowest:   #14171e;
+      --color-surface:                    #181b22;
+      --color-surface-container:          #1a1f2b;
+      --color-surface-container-high:     #1e2431;
+      --color-surface-container-highest:  #23272f;
+      /* === 文字 === */
+      --color-on-surface:           #f9fafb;
+      --color-on-surface-variant:   #9ca3af;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #2d323c;
+      --color-outline-variant:  #23272f;
+      /* === 圆角 === */
+      --radius-sm:   0.25rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   0.875rem;
+      --radius-2xl:  1rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题 · shadow-black/20 风格） === */
+      --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+      --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+      --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+      /* === 字体 === */
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23181b22"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%236b7280" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-primary w-5 h-5"></i>
+      <span class="font-bold text-lg">烬火社区 · AEGIS 安全中心</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-on-surface-variant">管理员</span>
+      <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-sm font-semibold">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 4rem)">
+    <aside class="w-60 shrink-0 bg-surface-container-lowest border-r border-outline-variant/20 overflow-y-auto flex flex-col">
+      <div class="p-3 space-y-0.5 flex-1">
+        <a href="aegis-admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gauge" class="w-4 h-4"></i>仪表盘
+        </a>
+        <a href="aegis-admin-punishments.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gavel" class="w-4 h-4"></i>处罚中心
+        </a>
+        <a href="aegis-admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="users" class="w-4 h-4"></i>风险用户
+        </a>
+        <a href="aegis-admin-events.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>风险事件
+        </a>
+        <a href="aegis-admin-blacklist.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="ban" class="w-4 h-4"></i>黑白名单
+        </a>
+        <a href="aegis-admin-rules.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>规则配置
+        </a>
+        <a href="aegis-admin-monitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="activity" class="w-4 h-4"></i>自动监控
+        </a>
+        <a href="aegis-admin-system.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="server" class="w-4 h-4"></i>系统状态
+        </a>
+      </div>
+      <div class="p-4 border-t border-outline-variant/20">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+          AEGIS v2.0 引擎运行中
+        </div>
+      </div>
+    </aside>
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-6 space-y-6">
+
+      <!-- ===== 页头 ===== -->
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">规则配置</h1>
+          <p class="text-sm text-on-surface-variant mt-1">调整风控引擎阈值与自动处罚策略，保存后即时生效</p>
+          <div class="flex items-center gap-1.5 text-xs text-on-surface-variant mt-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-success inline-block"></span>
+            <span>当前配置已生效 · 上次保存 <span id="last-saved">今天 14:32</span></span>
+          </div>
+        </div>
+        <button id="btn-save-all" class="bg-primary text-on-primary px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-2">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>保存全部修改
+        </button>
+      </div>
+
+      <!-- ===== 卡片-自动处罚总开关 ===== -->
+      <section id="card-master" class="bg-surface rounded-xl shadow-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="power" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-on-surface">自动处罚总开关</h2>
+              <p class="text-xs text-on-surface-variant mt-0.5">关闭后引擎仅记录事件，全部处罚由管理员手动执行</p>
+            </div>
+          </div>
+          <!-- 大号 Switch（当前开启） -->
+          <div class="relative inline-flex items-center shrink-0">
+            <input type="checkbox" id="switch-auto-punish" class="peer sr-only" checked />
+            <label for="switch-auto-punish" class="block w-14 h-8 rounded-full bg-surface-container-highest peer-checked:bg-primary transition-colors cursor-pointer"></label>
+            <span class="absolute left-1 top-1 w-6 h-6 rounded-full bg-white shadow-card pointer-events-none transition-transform peer-checked:translate-x-6"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 卡片-风险等级自动处罚时长 ===== -->
+      <section id="card-levels" class="bg-surface rounded-xl shadow-card p-5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="timer" class="w-4 h-4 text-primary"></i>
+          <h2 class="text-base font-semibold text-on-surface">风险等级自动处罚时长</h2>
+        </div>
+        <p class="text-xs text-on-surface-variant mt-1 mb-2">各等级风险达标后，引擎自动执行的默认处罚与时长</p>
+
+        <div class="divide-y divide-outline-variant/20">
+          <!-- 等级行-低危 -->
+          <div class="flex items-center gap-3 flex-wrap py-3">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+            <div class="flex-1 min-w-[8rem]">
+              <div class="text-sm font-medium text-on-surface">低危 low</div>
+              <div class="text-xs text-on-surface-variant mt-0.5">风险分 1 - 39</div>
+            </div>
+            <div class="flex items-center">
+              <select id="select-level-low" class="w-44 bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [&_option]:bg-surface-container-high [&_option]:text-on-surface">
+                <option selected>警告不限制</option>
+                <option>限制 1 小时</option>
+                <option>限制 6 小时</option>
+                <option>不处罚</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 等级行-中危 -->
+          <div class="flex items-center gap-3 flex-wrap py-3">
+            <span class="w-2 h-2 rounded-full bg-warning shrink-0"></span>
+            <div class="flex-1 min-w-[8rem]">
+              <div class="text-sm font-medium text-on-surface">中危 medium</div>
+              <div class="text-xs text-on-surface-variant mt-0.5">风险分 40 - 59</div>
+            </div>
+            <div class="flex items-center">
+              <select id="select-level-medium" class="w-44 bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [&_option]:bg-surface-container-high [&_option]:text-on-surface">
+                <option>警告不限制</option>
+                <option>限制 1 小时</option>
+                <option selected>限制 6 小时</option>
+                <option>限制 24 小时</option>
+                <option>限制 3 天</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 等级行-高危 -->
+          <div class="flex items-center gap-3 flex-wrap py-3">
+            <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+            <div class="flex-1 min-w-[8rem]">
+              <div class="text-sm font-medium text-on-surface">高危 high</div>
+              <div class="text-xs text-on-surface-variant mt-0.5">风险分 60 - 79</div>
+            </div>
+            <div class="flex items-center">
+              <select id="select-level-high" class="w-44 bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [&_option]:bg-surface-container-high [&_option]:text-on-surface">
+                <option>警告不限制</option>
+                <option>限制 6 小时</option>
+                <option selected>限制 24 小时</option>
+                <option>限制 3 天</option>
+                <option>限制 7 天</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 等级行-严重 -->
+          <div class="flex items-center gap-3 flex-wrap py-3">
+            <span class="w-2 h-2 rounded-full bg-error shrink-0"></span>
+            <div class="flex-1 min-w-[8rem]">
+              <div class="text-sm font-medium text-on-surface">严重 critical</div>
+              <div class="text-xs text-on-surface-variant mt-0.5">风险分 80 及以上</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-primary/15 text-primary">
+                <i data-lucide="user-check" class="w-3 h-3"></i>自动进入人工复核队列
+              </span>
+              <select id="select-level-critical" class="w-44 bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [&_option]:bg-surface-container-high [&_option]:text-on-surface">
+                <option>限制 24 小时</option>
+                <option>限制 3 天</option>
+                <option selected>限制 7 天</option>
+                <option>限制 30 天</option>
+                <option>人工复核队列</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 卡片行：置信度门槛 + 速率限制默认阈值 ===== -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        <!-- 卡片-置信度门槛 -->
+        <section id="card-confidence" class="bg-surface rounded-xl shadow-card p-5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="target" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">置信度门槛</h2>
+          </div>
+          <p class="text-xs text-on-surface-variant mt-1">引擎检测置信度达到该门槛才触发自动处罚，避免误报误罚</p>
+
+          <div class="mt-5">
+            <div class="flex items-end justify-between">
+              <div class="flex items-baseline gap-1">
+                <span id="slider-value" class="text-3xl font-bold text-primary leading-none">80</span>
+                <span class="text-sm text-on-surface-variant">%</span>
+              </div>
+              <span class="text-xs text-on-surface-variant">拖动调整阈值</span>
+            </div>
+            <!-- 滑杆展示条（当前 80%） -->
+            <div id="slider-track" class="relative h-2 rounded-full bg-surface-container-highest mt-4">
+              <div id="slider-fill" class="absolute inset-y-0 left-0 rounded-full bg-primary" style="width:80%"></div>
+              <div id="slider-thumb" class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white shadow-card pointer-events-none" style="left:calc(80% - 8px)"></div>
+              <input id="slider-confidence" type="range" min="0" max="100" step="1" value="80" aria-label="置信度门槛" class="absolute -top-2 left-0 w-full h-6 opacity-0 cursor-pointer" />
+            </div>
+            <!-- 刻度 0-100 -->
+            <div class="flex justify-between mt-2 text-xs text-on-surface-variant">
+              <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+            </div>
+            <p id="slider-desc" class="text-xs text-on-surface-variant mt-3">检测置信度 ≥ 80% 才自动执行处罚，低于仅告警</p>
+          </div>
+        </section>
+
+        <!-- 卡片-速率限制默认阈值 -->
+        <section id="card-rate" class="bg-surface rounded-xl shadow-card p-5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="gauge" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">速率限制默认阈值</h2>
+          </div>
+          <p class="text-xs text-on-surface-variant mt-1">同一功能在时间窗口内的操作次数上限，超出即拦截并计入风险事件</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+            <!-- 速率-发帖 -->
+            <div>
+              <label for="input-rate-post" class="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant mb-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>发帖
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="input-rate-post" type="number" min="1" value="5" class="w-16 text-center bg-surface-container border-none rounded-md px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                <span class="text-xs text-on-surface-variant">次 / 10 分钟</span>
+              </div>
+            </div>
+            <!-- 速率-评论 -->
+            <div>
+              <label for="input-rate-comment" class="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant mb-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5"></i>评论
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="input-rate-comment" type="number" min="1" value="10" class="w-16 text-center bg-surface-container border-none rounded-md px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                <span class="text-xs text-on-surface-variant">次 / 10 分钟</span>
+              </div>
+            </div>
+            <!-- 速率-点赞 -->
+            <div>
+              <label for="input-rate-like" class="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant mb-1.5">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>点赞
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="input-rate-like" type="number" min="1" value="30" class="w-16 text-center bg-surface-container border-none rounded-md px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                <span class="text-xs text-on-surface-variant">次 / 10 分钟</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== 卡片行：风险分衰减策略 + 内容检测 ===== -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        <!-- 卡片-风险分衰减策略 -->
+        <section id="card-decay" class="bg-surface rounded-xl shadow-card p-5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trending-down" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">风险分衰减策略</h2>
+          </div>
+          <p class="text-xs text-on-surface-variant mt-1 mb-4">风险分随时间自动衰减，正常贡献行为可加速恢复</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 衰减-每日衰减 -->
+            <div>
+              <label for="input-decay-daily" class="text-xs font-medium text-on-surface-variant mb-1.5 block">每日自动衰减</label>
+              <div class="flex items-center gap-2">
+                <input id="input-decay-daily" type="number" value="-2" min="-10" max="0" class="w-20 text-center bg-surface-container border-none rounded-md px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                <span class="text-xs text-on-surface-variant">分 / 天</span>
+              </div>
+              <p class="text-xs text-on-surface-variant/70 mt-1.5">风险分每日自动下降，历史违规不会永久跟随用户</p>
+            </div>
+            <!-- 衰减-单次加分幅度 -->
+            <div id="row-contribution-amount">
+              <label for="input-contribution-amount" class="text-xs font-medium text-on-surface-variant mb-1.5 block">单次贡献加分</label>
+              <div class="flex items-center gap-2">
+                <input id="input-contribution-amount" type="number" value="1" min="0" class="w-20 text-center bg-surface-container border-none rounded-md px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                <span class="text-xs text-on-surface-variant">分 / 次有效贡献</span>
+              </div>
+              <p class="text-xs text-on-surface-variant/70 mt-1.5">发帖获赞、优质评论等贡献行为抵扣风险分</p>
+            </div>
+          </div>
+
+          <!-- 衰减-贡献行为加分开关 -->
+          <div class="flex items-center justify-between gap-4 mt-4 pt-4 border-t border-outline-variant/20">
+            <label for="switch-contribution" class="cursor-pointer">
+              <span class="text-sm font-medium text-on-surface block">贡献行为加分</span>
+              <span class="text-xs text-on-surface-variant block mt-0.5">开启后有效贡献行为将按上述幅度抵扣风险分</span>
+            </label>
+            <div class="relative inline-flex items-center shrink-0">
+              <input type="checkbox" id="switch-contribution" class="peer sr-only" checked />
+              <label for="switch-contribution" class="block w-11 h-6 rounded-full bg-surface-container-highest peer-checked:bg-primary transition-colors cursor-pointer"></label>
+              <span class="absolute left-1 top-1 w-4 h-4 rounded-full bg-white shadow-card pointer-events-none transition-transform peer-checked:translate-x-5"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片-内容检测 -->
+        <section id="card-content" class="bg-surface rounded-xl shadow-card p-5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="search" class="w-4 h-4 text-primary"></i>
+            <h2 class="text-base font-semibold text-on-surface">内容检测</h2>
+          </div>
+          <p class="text-xs text-on-surface-variant mt-1">AI 生成识别与违规词库共同构成内容侧风控</p>
+
+          <!-- 内容检测-AI 生成内容检测开关 -->
+          <div class="flex items-center justify-between gap-4 mt-4">
+            <label for="switch-ai-detect" class="cursor-pointer">
+              <span class="text-sm font-medium text-on-surface block">AI 生成内容检测</span>
+              <span class="text-xs text-on-surface-variant block mt-0.5">识别 AI 批量生成的灌水内容并计入风险分</span>
+            </label>
+            <div class="relative inline-flex items-center shrink-0">
+              <input type="checkbox" id="switch-ai-detect" class="peer sr-only" checked />
+              <label for="switch-ai-detect" class="block w-11 h-6 rounded-full bg-surface-container-highest peer-checked:bg-primary transition-colors cursor-pointer"></label>
+              <span class="absolute left-1 top-1 w-4 h-4 rounded-full bg-white shadow-card pointer-events-none transition-transform peer-checked:translate-x-5"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-4 border-t border-outline-variant/20">
+            <!-- 内容检测-违规词库强度 -->
+            <div>
+              <label for="select-lexicon-strength" class="text-xs font-medium text-on-surface-variant mb-1.5 block">违规词库强度</label>
+              <select id="select-lexicon-strength" class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [&_option]:bg-surface-container-high [&_option]:text-on-surface">
+                <option>宽松</option>
+                <option selected>标准</option>
+                <option>严格</option>
+              </select>
+              <p class="text-xs text-on-surface-variant/70 mt-1.5">严格模式命中率更高，误报率随之上升</p>
+            </div>
+            <!-- 内容检测-新用户观察期 -->
+            <div>
+              <label for="input-observation-days" class="text-xs font-medium text-on-surface-variant mb-1.5 block">新用户观察期</label>
+              <div class="flex items-center gap-2">
+                <input id="input-observation-days" type="number" value="3" min="0" class="w-20 text-center bg-surface-container border-none rounded-md px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                <span class="text-xs text-on-surface-variant">天</span>
+              </div>
+              <p id="observation-desc" class="text-xs text-on-surface-variant/70 mt-1.5">注册 3 天内从轻处理</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== 卡片-危险操作 ===== -->
+      <section id="card-danger" class="bg-surface rounded-xl shadow-card border border-error/30 p-5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-octagon" class="w-4 h-4 text-error"></i>
+          <h2 class="text-base font-semibold text-error">危险操作</h2>
+        </div>
+        <p class="text-xs text-on-surface-variant mt-1 mb-4">以下操作立即影响线上风控数据且不可撤销，执行前请再次确认。</p>
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-clear-events" data-action="clear-events" data-title="清空全部风险事件" data-desc="将永久删除全部风险事件记录，风险用户画像将失去事件依据，自动处罚决策质量随之下降。此操作不可撤销，确定要继续吗？" class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium text-error border border-error/30 bg-transparent hover:bg-error/10 active:scale-[0.98] transition-all">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>清空全部风险事件
+          </button>
+          <button id="btn-reset-rules" data-action="reset-rules" data-title="重置全部规则为默认值" data-desc="所有阈值、处罚时长与开关将恢复为 AEGIS 出厂默认配置，当前全部自定义修改将丢失。此操作不可撤销，确定要继续吗？" class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-[0.98] transition-all">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>重置全部规则为默认值
+          </button>
+        </div>
+      </section>
+
+    </main>
+    <!-- @main-content:end -->
+  </div>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <!-- 危险操作确认弹窗 -->
+  <div id="modal-danger-confirm" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-surface rounded-xl shadow-dialog max-w-md w-full p-6">
+      <div class="flex items-center gap-2 mb-2">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-error"></i>
+        <h3 id="danger-modal-title" class="text-lg font-semibold text-on-surface">确认操作</h3>
+      </div>
+      <p id="danger-modal-desc" class="text-sm text-on-surface-variant mb-5">此操作不可撤销，确定要继续吗？</p>
+      <div class="flex justify-end gap-3">
+        <button id="btn-cancel-danger" class="bg-surface-container text-on-surface border-none px-4 py-2 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all">取消</button>
+        <button id="btn-confirm-danger" class="bg-error text-white border-none px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局 Toast 提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div class="flex items-center gap-2 bg-surface-container-high border border-outline-variant/20 rounded-md px-4 py-2.5 shadow-float text-sm text-on-surface">
+      <i data-lucide="check-circle" class="w-4 h-4 text-success shrink-0"></i>
+      <span id="toast-text">已保存</span>
+    </div>
+  </div>
+
+  <script>
+    $(function () {
+      // ===== Toast 提示 =====
+      var toastTimer = null;
+      function showToast(msg) {
+        $('#toast-text').text(msg);
+        $('#toast').removeClass('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('#toast').addClass('hidden'); }, 2600);
+      }
+
+      // ===== 保存全部修改 =====
+      // 实际实现中调用 /api/admin/aegis/config 分组接口批量写入 aegis_config，保存成功后无需重启即生效
+      $('#btn-save-all').on('click', function () {
+        $('#last-saved').text('刚刚');
+        showToast('全部规则已保存并即时生效');
+      });
+
+      // ===== 自动处罚总开关 =====
+      // 关闭总开关时联动置灰「风险等级时长」与「置信度门槛」两个依赖卡片
+      $('#switch-auto-punish').on('change', function () {
+        var on = $(this).prop('checked');
+        $('#card-levels').toggleClass('opacity-50 pointer-events-none', !on);
+        $('#card-confidence').toggleClass('opacity-50 pointer-events-none', !on);
+        showToast(on ? '自动处罚引擎已开启' : '自动处罚引擎已关闭，仅记录事件');
+      });
+
+      // ===== 置信度门槛滑杆 =====
+      function updateSlider(v) {
+        $('#slider-fill').css('width', v + '%');
+        $('#slider-thumb').css('left', 'calc(' + v + '% - 8px)');
+        $('#slider-value').text(v);
+        $('#slider-desc').text('检测置信度 ≥ ' + v + '% 才自动执行处罚，低于仅告警');
+      }
+      $('#slider-confidence').on('input', function () {
+        updateSlider($(this).val());
+      });
+
+      // ===== 贡献行为加分开关：关闭时禁用加分幅度输入 =====
+      $('#switch-contribution').on('change', function () {
+        var on = $(this).prop('checked');
+        $('#input-contribution-amount').prop('disabled', !on);
+        $('#row-contribution-amount').toggleClass('opacity-50', !on);
+      });
+
+      // ===== 新用户观察期：说明文字跟随数值变化 =====
+      $('#input-observation-days').on('input', function () {
+        var v = $(this).val() || 0;
+        $('#observation-desc').text('注册 ' + v + ' 天内从轻处理');
+      });
+
+      // ===== 危险操作：确认弹窗 =====
+      // 实际实现中确认后分别调用 DELETE /api/admin/aegis/events（清空事件）
+      // 与 POST /api/admin/aegis/config/reset（重置规则），并写入 aegis_audit_logs 审计
+      var pendingAction = '';
+      $('#btn-clear-events, #btn-reset-rules').on('click', function () {
+        pendingAction = $(this).data('action');
+        $('#danger-modal-title').text($(this).data('title'));
+        $('#danger-modal-desc').text($(this).data('desc'));
+        $('#modal-danger-confirm').removeClass('hidden');
+      });
+      function closeDangerModal() {
+        $('#modal-danger-confirm').addClass('hidden');
+      }
+      $('#btn-cancel-danger').on('click', closeDangerModal);
+      $('#modal-danger-confirm').on('click', function (e) {
+        if (e.target === this) closeDangerModal();
+      });
+      $('#btn-confirm-danger').on('click', function () {
+        closeDangerModal();
+        showToast(pendingAction === 'clear-events' ? '已清空全部风险事件（原型演示）' : '已重置全部规则为默认值（原型演示）');
+      });
+    });
+  </script>
+
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

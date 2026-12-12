@@ -1,0 +1,21 @@
+export const dynamic = 'force-dynamic';
+
+import { NextRequest, NextResponse } from 'next/server';
+import { getDb } from 'coze-coding-dev-sdk';
+import { ensureAllTables } from '@/app/api/lib/ensure-tables';
+
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get('userId');
+
+    if (!userId) {
+      return NextResponse.json({ error: '缺少用户ID' }, { status: 400 });
+    }
+
+    return NextResponse.json({ success: true, apps: [] });
+  } catch (error) {
+    console.error('获取OAuth应用失败:', error);
+    return NextResponse.json({ error: '获取失败' }, { status: 500 });
+  }
+}

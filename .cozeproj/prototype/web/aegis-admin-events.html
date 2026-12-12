@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色（琥珀金 · 烬火社区） === */
+      --color-primary:              #f59e0b;
+      --color-primary-container:    #382a10;
+      --color-on-primary:           #0f1117;
+      /* === 背景 / 表面（深色层级链） === */
+      --color-background:                 #0f1117;
+      --color-surface-container-lowest:   #14171e;
+      --color-surface:                    #181b22;
+      --color-surface-container:          #1a1f2b;
+      --color-surface-container-high:     #1e2431;
+      --color-surface-container-highest:  #23272f;
+      /* === 文字 === */
+      --color-on-surface:           #f9fafb;
+      --color-on-surface-variant:   #9ca3af;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #2d323c;
+      --color-outline-variant:  #23272f;
+      /* === 圆角 === */
+      --radius-sm:   0.25rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   0.875rem;
+      --radius-2xl:  1rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题 · shadow-black/20 风格） === */
+      --shadow-card:   0 2px 12px rgba(0,0,0,0.20);
+      --shadow-float:  0 10px 30px rgba(0,0,0,0.30);
+      --shadow-dialog: 0 25px 60px rgba(0,0,0,0.45);
+      /* === 字体 === */
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23181b22"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%236b7280" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-primary w-5 h-5"></i>
+      <span class="font-bold text-lg">烬火社区 · AEGIS 安全中心</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-on-surface-variant">管理员</span>
+      <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-sm font-semibold">初</div>
+    </div>
+  </header>
+
+  <div class="flex" style="height: calc(100vh - 4rem)">
+    <aside class="w-60 shrink-0 bg-surface-container-lowest border-r border-outline-variant/20 overflow-y-auto flex flex-col">
+      <div class="p-3 space-y-0.5 flex-1">
+        <a href="aegis-admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gauge" class="w-4 h-4"></i>仪表盘
+        </a>
+        <a href="aegis-admin-punishments.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="gavel" class="w-4 h-4"></i>处罚中心
+        </a>
+        <a href="aegis-admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="users" class="w-4 h-4"></i>风险用户
+        </a>
+        <a href="aegis-admin-events.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary/10 text-primary font-medium text-sm" aria-current="page">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>风险事件
+        </a>
+        <a href="aegis-admin-blacklist.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="ban" class="w-4 h-4"></i>黑白名单
+        </a>
+        <a href="aegis-admin-rules.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>规则配置
+        </a>
+        <a href="aegis-admin-monitor.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="activity" class="w-4 h-4"></i>自动监控
+        </a>
+        <a href="aegis-admin-system.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-sm transition-colors">
+          <i data-lucide="server" class="w-4 h-4"></i>系统状态
+        </a>
+      </div>
+      <div class="p-4 border-t border-outline-variant/20">
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+          <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+          AEGIS v2.0 引擎运行中
+        </div>
+      </div>
+    </aside>
+
+    <!-- @main-content:start -->
+    <main class="flex-1 min-w-0 overflow-y-auto bg-background p-6">
+      <div class="max-w-6xl mx-auto">
+
+        <!-- ===== 页头：标题 + 副标题 + 今日摘要 + 刷新 ===== -->
+        <div id="page-header">
+          <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-2xl font-bold text-on-surface">风险事件</h1>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-error/10 text-error border border-error/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>实时监控中
+                </span>
+              </div>
+              <p class="text-sm text-on-surface-variant mt-1.5">风控引擎检测到的全部异常行为记录（含告警与自动判罚）</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-surface rounded-xl shadow-card px-4 py-2.5 flex items-center gap-5">
+                <div>
+                  <div class="text-lg font-bold text-on-surface leading-none">24</div>
+                  <div class="text-[11px] text-on-surface-variant mt-1">今日新增事件</div>
+                </div>
+                <div class="w-px h-8 bg-outline-variant/40"></div>
+                <div>
+                  <div class="text-lg font-bold text-warning leading-none">5</div>
+                  <div class="text-[11px] text-on-surface-variant mt-1">待人工处理</div>
+                </div>
+              </div>
+              <button id="btn-refresh" class="bg-surface-container text-on-surface px-3.5 py-2.5 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all inline-flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>刷新
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 筛选组：等级多选 chips + 类型下拉 + 时间范围下拉 + 搜索框 ===== -->
+        <div id="filter-bar" class="mt-5 bg-surface rounded-xl shadow-card p-4">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <!-- 等级多选 chips -->
+            <div id="chip-group" class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="按风险等级筛选">
+              <span class="text-xs text-on-surface-variant mr-0.5">等级</span>
+              <button id="chip-low" class="level-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container transition-colors" data-level="low">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>低危
+              </button>
+              <button id="chip-medium" class="level-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container transition-colors" data-level="medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>中危
+              </button>
+              <button id="chip-high" class="level-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container transition-colors" data-level="high">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>高危
+              </button>
+              <button id="chip-critical" class="level-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container transition-colors" data-level="critical">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>严重
+              </button>
+            </div>
+            <div class="w-px h-6 bg-outline-variant/40 hidden md:block"></div>
+            <!-- 事件类型下拉 -->
+            <select id="select-type" class="bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors cursor-pointer" aria-label="按事件类型筛选">
+              <option value="all">全部类型</option>
+              <option value="RATE_LIMIT">速率限制 RATE_LIMIT</option>
+              <option value="AI_CONTENT">AI 内容检测 AI_CONTENT</option>
+              <option value="BEHAVIOR">行为分析 BEHAVIOR</option>
+              <option value="BOT_PATTERN">机器人特征 BOT_PATTERN</option>
+            </select>
+            <!-- 时间范围下拉 -->
+            <select id="select-range" class="bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors cursor-pointer" aria-label="按时间范围筛选">
+              <option value="all">全部时间</option>
+              <option value="1">最近 1 小时</option>
+              <option value="24">最近 24 小时</option>
+              <option value="168">最近 7 天</option>
+            </select>
+            <!-- 搜索框 -->
+            <div class="relative ml-auto w-full sm:w-64">
+              <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/60"></i>
+              <input id="input-search" type="text" placeholder="搜索事件标题 / 涉事用户" class="w-full bg-surface-container border-none rounded-md pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors" />
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-outline-variant/20 flex items-center justify-between flex-wrap gap-2">
+            <span id="filter-result-count" class="text-xs text-on-surface-variant">显示 10 / 10 条事件（当前筛选条件下）</span>
+            <button id="btn-reset-filter" class="inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>重置筛选
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== 事件时间线列表（左侧竖向时间轴 + 等级色点 + 事件卡片） ===== -->
+        <div id="event-timeline" class="mt-6 relative">
+          <!-- 竖向时间轴线 -->
+          <div class="absolute left-[6px] top-6 bottom-8 w-px bg-outline-variant/50" aria-hidden="true"></div>
+
+          <div id="event-list" class="relative space-y-4">
+
+            <!-- 事件卡片-1：同 IP 批量注册疑似小号农场（严重） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="critical" data-rule="BOT_PATTERN" data-hours="1" data-search="同 IP 批量注册疑似小号农场 mister_shadow BOT_PATTERN">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-red-500 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-1" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>今天 14:32:08</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-red-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>严重</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">同 IP 批量注册疑似小号农场</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-rose-400/10 text-rose-300">BOT_PATTERN</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-1" class="event-user text-primary font-medium hover:underline" data-user="mister_shadow">mister_shadow</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-red-400"></i>风险分 <span class="font-semibold text-red-400">+38</span> → 92 分</span>
+                      <span id="event-status-1" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium border border-error/50 bg-error/5 text-error"><i data-lucide="eye" class="w-3 h-3"></i>已加入人工复核队列</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface font-semibold">97%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-handle-1" class="btn-handle bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-1.5" data-user="mister_shadow" data-event="EVT-2421">
+                        <i data-lucide="gavel" class="w-3 h-3"></i>处理
+                      </button>
+                      <button id="btn-ignore-1" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-2：AI 生成内容置信度 87%（高危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="high" data-rule="AI_CONTENT" data-hours="2" data-search="AI 生成内容置信度 87% 星尘旅人 AI_CONTENT">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-orange-500 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-2" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>今天 12:30:17</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-orange-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>高危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">AI 生成内容置信度 87%</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-violet-400/10 text-violet-300">AI_CONTENT</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-2" class="event-user text-primary font-medium hover:underline" data-user="星尘旅人">星尘旅人</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-orange-400"></i>风险分 <span class="font-semibold text-orange-400">+12</span> → 78 分</span>
+                      <span id="event-status-2" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning"><i data-lucide="timer" class="w-3 h-3"></i>自动限制 · 评论 24h</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface font-semibold">87%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-handle-2" class="btn-handle bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-1.5" data-user="星尘旅人" data-event="EVT-2420">
+                        <i data-lucide="gavel" class="w-3 h-3"></i>处理
+                      </button>
+                      <button id="btn-ignore-2" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-3：检测到高频评论行为（高危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="high" data-rule="RATE_LIMIT" data-hours="5" data-search="检测到高频评论行为 48条每分钟 灰烬之影 RATE_LIMIT">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-orange-500 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-3" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>今天 10:15:33</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-orange-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>高危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">检测到高频评论行为（48 条/分钟）</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-sky-400/10 text-sky-300">RATE_LIMIT</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-3" class="event-user text-primary font-medium hover:underline" data-user="灰烬之影">灰烬之影</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-orange-400"></i>风险分 <span class="font-semibold text-orange-400">+9</span> → 65 分</span>
+                      <span id="event-status-3" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning"><i data-lucide="timer" class="w-3 h-3"></i>自动限制 · 评论 6h</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface font-semibold">93%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-handle-3" class="btn-handle bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-1.5" data-user="灰烬之影" data-event="EVT-2419">
+                        <i data-lucide="gavel" class="w-3 h-3"></i>处理
+                      </button>
+                      <button id="btn-ignore-3" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-4：检测到异常点赞行为（中危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="medium" data-rule="BEHAVIOR" data-hours="8" data-search="检测到异常点赞行为 120次 晚风轻拂 BEHAVIOR">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-amber-400 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-4" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>今天 07:08:21</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-amber-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>中危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">检测到异常点赞行为（3 分钟连续 120 次）</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-cyan-400/10 text-cyan-300">BEHAVIOR</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-4" class="event-user text-primary font-medium hover:underline" data-user="晚风轻拂">晚风轻拂</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-amber-400"></i>风险分 <span class="font-semibold text-amber-400">+5</span> → 41 分</span>
+                      <span id="event-status-4" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container text-on-surface-variant"><i data-lucide="bell" class="w-3 h-3"></i>已告警</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface-variant font-medium">82%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-ignore-4" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-5：广告内容命中（中危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="medium" data-rule="AI_CONTENT" data-hours="9" data-search="广告内容命中 评论区出现代充代练外链 夜行者_77 AI_CONTENT">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-amber-400 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-5" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>今天 05:44:10</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-amber-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>中危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">广告内容命中：评论区出现代充/代练外链</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-violet-400/10 text-violet-300">AI_CONTENT</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-5" class="event-user text-primary font-medium hover:underline" data-user="夜行者_77">夜行者_77</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-amber-400"></i>风险分 <span class="font-semibold text-amber-400">+6</span> → 38 分</span>
+                      <span id="event-status-5" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container text-on-surface-variant"><i data-lucide="bell" class="w-3 h-3"></i>已告警</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface-variant font-medium">79%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-ignore-5" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-6：新设备异地登录（低危 · 误报已忽略） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="low" data-rule="BEHAVIOR" data-hours="16" data-search="新设备异地登录 重庆 可信设备库外 麦田守望者 BEHAVIOR">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-emerald-400 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-6" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>昨天 22:31:47</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-emerald-400"><i data-lucide="info" class="w-3 h-3"></i>低危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">新设备异地登录（重庆 · 可信设备库外）</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-cyan-400/10 text-cyan-300">BEHAVIOR</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-6" class="event-user text-primary font-medium hover:underline" data-user="麦田守望者">麦田守望者</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-emerald-400"></i>风险分 <span class="font-semibold text-emerald-400">+2</span> → 15 分</span>
+                      <span id="event-status-6" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container text-on-surface-variant/70"><i data-lucide="check" class="w-3 h-3"></i><span class="line-through">误报已忽略</span></span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface-variant font-medium">64%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-ignore-6" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant opacity-40 cursor-not-allowed" disabled>已忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-7：AI 助手高频生成违规内容（严重） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="critical" data-rule="AI_CONTENT" data-hours="20" data-search="AI 助手高频生成违规内容 涉暴描写 ghost_writer_x AI_CONTENT">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-red-500 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-7" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>昨天 19:02:15</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-red-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>严重</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">AI 助手高频生成违规内容（涉暴描写）</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-violet-400/10 text-violet-300">AI_CONTENT</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-7" class="event-user text-primary font-medium hover:underline" data-user="ghost_writer_x">ghost_writer_x</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-red-400"></i>风险分 <span class="font-semibold text-red-400">+25</span> → 88 分</span>
+                      <span id="event-status-7" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium border border-error/50 bg-error/5 text-error"><i data-lucide="eye" class="w-3 h-3"></i>已加入人工复核队列</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface font-semibold">95%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-handle-7" class="btn-handle bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-1.5" data-user="ghost_writer_x" data-event="EVT-2415">
+                        <i data-lucide="gavel" class="w-3 h-3"></i>处理
+                      </button>
+                      <button id="btn-ignore-7" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-8：赛事押注异常频率（中危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="medium" data-rule="BEHAVIOR" data-hours="23" data-search="赛事押注异常频率 28次投注 幸运星_2024 BEHAVIOR">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-amber-400 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-8" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>昨天 15:26:09</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-amber-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>中危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">赛事押注异常频率（30 分钟内 28 次投注）</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-cyan-400/10 text-cyan-300">BEHAVIOR</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-8" class="event-user text-primary font-medium hover:underline" data-user="幸运星_2024">幸运星_2024</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-amber-400"></i>风险分 <span class="font-semibold text-amber-400">+7</span> → 52 分</span>
+                      <span id="event-status-8" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning"><i data-lucide="timer" class="w-3 h-3"></i>自动限制 · 押注 24h</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface-variant font-medium">85%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-ignore-8" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-9：打赏小额高频（低危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="low" data-rule="RATE_LIMIT" data-hours="29" data-search="打赏小额高频 50笔 云端漫步者 RATE_LIMIT">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-emerald-400 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-9" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>昨天 09:18:36</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-emerald-400"><i data-lucide="info" class="w-3 h-3"></i>低危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">打赏小额高频（1 小时内 50 笔）</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-sky-400/10 text-sky-300">RATE_LIMIT</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-9" class="event-user text-primary font-medium hover:underline" data-user="云端漫步者">云端漫步者</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-emerald-400"></i>风险分 <span class="font-semibold text-emerald-400">+3</span> → 22 分</span>
+                      <span id="event-status-9" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container text-on-surface-variant"><i data-lucide="bell" class="w-3 h-3"></i>已告警</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface-variant font-medium">71%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-ignore-9" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 事件卡片-10：疑似盗号（高危） -->
+            <div class="event-card-wrap relative flex gap-4" data-level="high" data-rule="BEHAVIOR" data-hours="42" data-search="疑似盗号 异地登录并篡改绑定邮箱 月下独酌 BEHAVIOR">
+              <div class="shrink-0 relative z-10 pt-[18px]">
+                <span class="block w-3 h-3 rounded-full bg-orange-500 ring-4 ring-background"></span>
+              </div>
+              <div id="event-card-10" class="flex-1 min-w-0 bg-surface rounded-xl shadow-card px-5 py-4 transition-shadow hover:shadow-float">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>前天 20:45:02</span>
+                      <span class="inline-flex items-center gap-1 font-medium text-orange-400"><i data-lucide="alert-triangle" class="w-3 h-3"></i>高危</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="text-[15px] font-semibold text-on-surface leading-snug">疑似盗号：异地登录并篡改绑定邮箱</span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold tracking-wider bg-cyan-400/10 text-cyan-300">BEHAVIOR</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs">
+                      <span class="text-on-surface-variant">涉事用户 <button id="event-user-10" class="event-user text-primary font-medium hover:underline" data-user="月下独酌">月下独酌</button></span>
+                      <span class="inline-flex items-center gap-1 text-on-surface-variant"><i data-lucide="trending-up" class="w-3 h-3 text-orange-400"></i>风险分 <span class="font-semibold text-orange-400">+18</span> → 71 分</span>
+                      <span id="event-status-10" class="event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-warning/15 text-warning"><i data-lucide="timer" class="w-3 h-3"></i>自动限制 · 全功能 24h</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-2.5">
+                    <span class="text-xs text-on-surface-variant" title="风控模型判定置信度">置信度 <span class="text-on-surface font-semibold">90%</span></span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-handle-10" class="btn-handle bg-primary text-on-primary px-3 py-1.5 rounded-md text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-1.5" data-user="月下独酌" data-event="EVT-2412">
+                        <i data-lucide="gavel" class="w-3 h-3"></i>处理
+                      </button>
+                      <button id="btn-ignore-10" class="btn-ignore px-3 py-1.5 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all">忽略</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 筛选结果为空时的空态提示（仅筛选后无匹配时显示，默认隐藏） -->
+          <div id="event-empty-state" class="hidden mt-6 bg-surface rounded-xl shadow-card p-12 text-center">
+            <i data-lucide="inbox" class="w-10 h-10 text-on-surface-variant/40 mx-auto"></i>
+            <p class="mt-3 text-sm text-on-surface-variant">当前筛选条件下暂无匹配的风险事件</p>
+            <button id="btn-empty-reset" class="mt-4 text-primary text-sm font-medium hover:underline">重置筛选条件</button>
+          </div>
+        </div>
+
+        <!-- ===== 底部分页条 ===== -->
+        <div id="pagination-bar" class="mt-6 flex items-center justify-between flex-wrap gap-3">
+          <span class="text-xs text-on-surface-variant">共 117 条事件 · 每页 10 条 · 第 <span id="current-page-num" class="text-on-surface font-medium">1</span> / 12 页</span>
+          <div id="pagination" class="flex items-center gap-1">
+            <button id="btn-prev-page" class="inline-flex items-center gap-1 h-8 px-3 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors opacity-40 cursor-not-allowed" disabled>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>上一页
+            </button>
+            <button id="page-btn-1" class="page-btn min-w-[32px] h-8 px-2 rounded-md text-xs font-medium bg-primary/15 text-primary transition-colors" data-page="1">1</button>
+            <button id="page-btn-2" class="page-btn min-w-[32px] h-8 px-2 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors" data-page="2">2</button>
+            <button id="page-btn-3" class="page-btn min-w-[32px] h-8 px-2 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors" data-page="3">3</button>
+            <span class="px-1.5 text-xs text-on-surface-variant/60">…</span>
+            <button id="page-btn-12" class="page-btn min-w-[32px] h-8 px-2 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors" data-page="12">12</button>
+            <button id="btn-next-page" class="inline-flex items-center gap-1 h-8 px-3 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>下一页
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+    <!-- @main-content:end -->
+  </div>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <script>lucide.createIcons();</script>
+
+  <script>
+    $(function () {
+      // ==================== 筛选状态 ====================
+      var state = { levels: [], type: 'all', range: 'all', keyword: '', page: 1 };
+      var TOTAL_PAGES = 12;
+
+      // 等级 chip 激活态对应的 utility 类集合（按等级区分颜色）
+      var ACTIVE_CHIP = {
+        low: 'border-emerald-400/60 bg-emerald-400/10 text-emerald-300',
+        medium: 'border-amber-400/60 bg-amber-400/10 text-amber-300',
+        high: 'border-orange-500/60 bg-orange-500/10 text-orange-300',
+        critical: 'border-red-500/60 bg-red-500/10 text-red-300'
+      };
+      var CHIP_BASE_OFF = 'border-outline-variant/30 text-on-surface-variant';
+
+      // ==================== 核心筛选：等级 chips 多选 + 类型 + 时间范围 + 关键词 ====================
+      // 对时间线卡片做 show/hide 过滤，并更新计数与空态
+      function applyFilters() {
+        var visible = 0;
+        var kw = $.trim(state.keyword).toLowerCase();
+        $('#event-list .event-card-wrap').each(function () {
+          var $el = $(this);
+          var okLevel = state.levels.length === 0 || state.levels.indexOf($el.data('level')) > -1;
+          var okType = state.type === 'all' || $el.data('rule') === state.type;
+          var okRange = state.range === 'all' || Number($el.data('hours')) <= Number(state.range);
+          var okKw = !kw || String($el.data('search')).toLowerCase().indexOf(kw) > -1;
+          var show = okLevel && okType && okRange && okKw;
+          $el.toggle(show);
+          if (show) visible++;
+        });
+        $('#filter-result-count').text('显示 ' + visible + ' / 10 条事件（当前筛选条件下）');
+        $('#event-empty-state').toggleClass('hidden', visible !== 0);
+      }
+
+      // 等级多选 chips：点击切换选中/取消
+      $('#chip-group').on('click', '.level-chip', function () {
+        var level = $(this).data('level');
+        var idx = state.levels.indexOf(level);
+        if (idx > -1) {
+          state.levels.splice(idx, 1);
+          $(this).removeClass(ACTIVE_CHIP[level]).addClass(CHIP_BASE_OFF);
+        } else {
+          state.levels.push(level);
+          $(this).addClass(ACTIVE_CHIP[level]).removeClass(CHIP_BASE_OFF);
+        }
+        applyFilters();
+      });
+
+      $('#select-type').on('change', function () { state.type = $(this).val(); applyFilters(); });
+      $('#select-range').on('change', function () { state.range = $(this).val(); applyFilters(); });
+      $('#input-search').on('input', function () { state.keyword = $(this).val(); applyFilters(); });
+
+      // 重置全部筛选条件（chips / 下拉 / 搜索框）
+      function resetFilters() {
+        state.levels = []; state.type = 'all'; state.range = 'all'; state.keyword = '';
+        $('#chip-group .level-chip').each(function () {
+          $(this).removeClass(ACTIVE_CHIP[$(this).data('level')]).addClass(CHIP_BASE_OFF);
+        });
+        $('#select-type').val('all');
+        $('#select-range').val('all');
+        $('#input-search').val('');
+        applyFilters();
+      }
+      $('#btn-reset-filter').on('click', resetFilters);
+      $('#btn-empty-reset').on('click', resetFilters);
+
+      // ==================== 「处理」按钮（仅高危/严重事件展示） ====================
+      // 点击后应实现的完整行为：
+      // 1. 实际产品中打开「新增处罚」弹窗（create-punishment），预填涉事用户、处罚原因（取事件标题）与关联事件编号
+      // 2. 原型阶段跳转处罚中心页，通过 URL 参数传递 user（预填用户）与 event（关联事件编号）
+      $('#event-list').on('click', '.btn-handle', function () {
+        var user = $(this).data('user');
+        var evt = $(this).data('event');
+        console.log('[风险事件] 升级为处罚：user=' + user + ', event=' + evt);
+        window.location.href = 'aegis-admin-punishments.html?user=' + encodeURIComponent(user) + '&event=' + encodeURIComponent(evt);
+      });
+
+      // ==================== 「忽略」按钮 ====================
+      // 将事件标记为误报并忽略，应实现的完整行为：
+      // 1. 调用 POST /api/admin/aegis/events/{id}/ignore 写入忽略记录（含操作人与忽略备注）
+      // 2. 处置结果徽章更新为「误报已忽略」（灰划线样式），处理/忽略按钮置为禁用
+      // 3. 原型阶段直接更新 DOM 模拟上述结果
+      $('#event-list').on('click', '.btn-ignore', function () {
+        var $btn = $(this);
+        if ($btn.prop('disabled')) return;
+        var $row = $btn.closest('.event-card-wrap');
+        var $status = $row.find('.event-status');
+        $status.attr('class', 'event-status inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-surface-container text-on-surface-variant/70');
+        $status.html('<i data-lucide="check" class="w-3 h-3"></i><span class="line-through">误报已忽略</span>');
+        if (window.lucide) lucide.createIcons();
+        $btn.text('已忽略').prop('disabled', true).addClass('opacity-40 cursor-not-allowed');
+        $row.find('.btn-handle').prop('disabled', true).addClass('opacity-40 cursor-not-allowed');
+        console.log('[风险事件] 事件已标记为误报并忽略');
+      });
+
+      // ==================== 涉事用户点击 ====================
+      // 跳转「风险用户」页查看该用户的风险画像与事件时间线（URL 参数传递用户标识）
+      $('#event-list').on('click', '.event-user', function () {
+        window.location.href = 'aegis-admin-users.html?user=' + encodeURIComponent($(this).data('user'));
+      });
+
+      // ==================== 分页 ====================
+      // 实际实现应请求对应页数据并替换列表；原型阶段演示激活态切换、翻页按钮禁用态与滚动定位
+      function setPage(p) {
+        state.page = p;
+        $('#pagination .page-btn').each(function () {
+          var $b = $(this);
+          var active = Number($b.data('page')) === p;
+          $b.toggleClass('bg-primary/15 text-primary', active);
+          $b.toggleClass('text-on-surface-variant hover:bg-surface-container', !active);
+        });
+        $('#current-page-num').text(p);
+        $('#btn-prev-page').prop('disabled', p <= 1).toggleClass('opacity-40 cursor-not-allowed', p <= 1);
+        $('#btn-next-page').prop('disabled', p >= TOTAL_PAGES).toggleClass('opacity-40 cursor-not-allowed', p >= TOTAL_PAGES);
+        $('#event-list').get(0).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        console.log('[风险事件] 切换到第 ' + p + ' / ' + TOTAL_PAGES + ' 页（原型演示，实际应请求对应页数据）');
+      }
+      $('#pagination').on('click', '.page-btn', function () { setPage(Number($(this).data('page'))); });
+      $('#btn-prev-page').on('click', function () { if (state.page > 1) setPage(state.page - 1); });
+      $('#btn-next-page').on('click', function () { if (state.page < TOTAL_PAGES) setPage(state.page + 1); });
+
+      // ==================== 刷新 ====================
+      // 实际实现调用 GET /api/admin/aegis/events 拉取最新事件流并重绘列表；原型阶段演示旋转反馈
+      $('#btn-refresh').on('click', function () {
+        var $icon = $(this).find('svg').first();
+        $icon.addClass('animate-spin');
+        setTimeout(function () { $icon.removeClass('animate-spin'); }, 900);
+        console.log('[风险事件] 刷新事件流（GET /api/admin/aegis/events）');
+      });
+    });
+  </script>
+</body>
+
+</html>

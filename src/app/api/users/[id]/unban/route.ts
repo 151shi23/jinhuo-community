@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getDb } from 'coze-coding-dev-sdk';
+import { ensureAllTables } from '../../../lib/ensure-tables';
+import { requireAdmin } from '@/lib/security';
+import { Validator } from '@/lib/security';
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    await ensureAllTables();
+
+    const db = await getDb();
+
+    // 使用统一的 JWT 管理员验证
+    const adminCheck = await requireAdmin(db, request.headers.get('authorization'));
+    if (adminCheck.error || !adminCheck.user) {
+      return NextResponse.json({ error: adminCheck.error || '需要管理员权限' }, { status: 403 });
+    }
+
+    const { id: userId } = await params;
+    const targetUserId = parseInt(userId);
+    if (!Validator.isPositiveInteger(targetUserId)) {
+      return NextResponse.json({ error: '无效的用户ID' }, { status: 400 });
+    }
+
+    // 检查用户是否存在
+    const userResult = await db.execute(
+      `SELECT id, email, ban_status FROM users WHERE id = ${targetUserId}`
+    );
+
+    if (!userResult || userResult.rows.length === 0) {
+      return NextResponse.json({ error: '用户不存在' }, { status: 404 });
+    }
+
+    const userData = userResult.rows[0] as { id: number; email: string; ban_status: string };
+
+    // 检查用户是否被封禁
+    if (userData.ban_status !== 'banned') {
+      return NextResponse.json({ error: '用户未被封禁' }, { status: 400 });
+    }
+
+    // 解封用户
+    await db.execute(`
+      UPDATE users
+      SET ban_status = 'active', ban_reason = NULL, updated_at = NOW()
+      WHERE id = ${targetUserId}
+    `);
+
+    return NextResponse.json({
+      message: '用户已解封',
+      userId: targetUserId,
+      email: userData.email
+    }, { status: 200 });
+  } catch (error) {
+    console.error('解封用户失败:', error);
+    return NextResponse.json({ error: '解封用户失败' }, { status: 500 });
+  }
+}

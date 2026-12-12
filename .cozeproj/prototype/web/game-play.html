@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游玩运行时 · 烬火贪吃蛇 - 烬火游戏</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色：烬火橙（暗夜余烬） === */
+      --color-primary:              #F97316;
+      --color-primary-container:    #7C2D12;
+      --color-on-primary:           #201207;
+      /* === 背景 / 表面（中性冷调深色阶梯） === */
+      --color-background:                 #1C1E22;
+      --color-surface-container-lowest:   #17181C;
+      --color-surface:                    #22242A;
+      --color-surface-container:          #26282F;
+      --color-surface-container-high:     #2C2E36;
+      --color-surface-container-highest:  #33363F;
+      /* === 文字 === */
+      --color-on-surface:           #E7E9EE;
+      --color-on-surface-variant:   #9BA1AD;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #3A3D46;
+      --color-outline-variant:  #2A2D34;
+      /* === 圆角 === */
+      --radius-sm:   0.375rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   1rem;
+      --radius-2xl:  1.25rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题加重） === */
+      --shadow-card:   0 2px 8px rgba(0,0,0,0.35);
+      --shadow-float:  0 10px 25px rgba(0,0,0,0.45);
+      --shadow-dialog: 0 25px 50px rgba(0,0,0,0.55);
+      --shadow-glow:   0 0 20px rgba(249,115,22,0.35);
+      /* === 字体 === */
+      --font-sans: "Noto Sans SC", system-ui, sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23f3f4f6"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%239ca3af" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- 运行时精简栏：沉浸式游玩页，不使用完整导航，仅保留返回 + play_token 状态 + 刷新/全屏 -->
+  <header id="runtime-bar" class="bg-surface/95 backdrop-blur sticky top-0 z-40 h-12 flex items-center px-4 border-b border-outline-variant/20">
+    <!-- 左：返回按钮 + 游戏名 -->
+    <div class="flex-1 flex items-center gap-2 min-w-0">
+      <a id="btn-back" href="game-detail.html" title="返回游戏详情"
+         class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </a>
+      <span id="runtime-game-name" class="text-sm font-medium text-on-surface truncate">烬火贪吃蛇</span>
+      <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-primary/15 text-primary shrink-0">运行中</span>
+    </div>
+    <!-- 中：play_token 状态徽章（有效 / 已过期两种态，JS 倒计时驱动切换） -->
+    <div class="shrink-0 flex items-center gap-2 mx-2">
+      <span class="hidden md:inline font-mono text-[10px] text-on-surface-variant">play_token</span>
+      <div id="token-badge-active" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/15 text-xs font-medium text-success">
+        <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse shrink-0"></span>
+        <span id="token-text">门票有效 · 剩余 09:32</span>
+      </div>
+      <div id="token-badge-expired" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-error/15 text-xs font-medium text-error">
+        <span class="w-1.5 h-1.5 rounded-full bg-error shrink-0"></span>
+        <span>门票已过期</span>
+      </div>
+    </div>
+    <!-- 右：刷新 / 全屏 -->
+    <div class="flex-1 flex items-center justify-end gap-1">
+      <button id="btn-refresh" title="刷新游戏"
+              class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+        <i id="icon-refresh" data-lucide="rotate-cw" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-fullscreen" title="全屏游玩"
+              class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+        <i data-lucide="maximize-2" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- @main-content:start -->
+  <main class="min-h-[calc(100vh-3rem)] flex flex-col">
+
+    <!-- 悬浮成绩上报 toast（右上角，模拟分数上报成功通知，8 秒后自动消失） -->
+    <div id="score-toast" class="fixed top-16 right-5 z-50 w-72 bg-surface rounded-lg shadow-float border border-outline-variant/20 p-4 transition-all duration-500">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="check-circle" class="w-5 h-5 text-success shrink-0 mt-0.5"></i>
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-on-surface leading-snug">得分 42 已上报 · 超越 68% 玩家</p>
+          <p class="text-xs text-on-surface-variant mt-1">+10 火币（破纪录奖励）</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 内容区：居中 max-w-5xl，左画布 + 右侧栏 -->
+    <div class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-8">
+      <div class="flex flex-col xl:flex-row gap-6 items-start">
+
+        <!-- 左：游戏画布模拟区 -->
+        <div id="play-column" class="flex-1 min-w-0 w-full">
+          <div id="game-canvas-wrap" class="relative rounded-xl overflow-hidden shadow-float border border-outline/40 aspect-video bg-surface-container-lowest">
+            <!-- 游戏画面：纯 SVG 绘制的像素风贪吃蛇场景（模拟 iframe 加载的游戏包运行画面） -->
+            <svg id="game-scene" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" role="img"
+                 aria-label="烬火贪吃蛇游戏画面：得分 42，最高分 128"
+                 class="w-full h-full block">
+              <defs>
+                <pattern id="grid-pattern" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1E222D" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <!-- 深色游戏底 + 网格线 -->
+              <rect width="960" height="540" fill="#0C0E13"/>
+              <rect width="960" height="540" fill="url(#grid-pattern)"/>
+              <!-- 食物光晕 -->
+              <circle cx="585" cy="255" r="30" fill="#EF4444" opacity="0.12"/>
+              <circle cx="585" cy="255" r="18" fill="#EF4444" opacity="0.18"/>
+              <!-- 食物（红色像素方块） -->
+              <rect x="572" y="242" width="26" height="26" fill="#EF4444" shape-rendering="crispEdges"/>
+              <!-- 蛇身-第1节 -->
+              <rect x="422" y="302" width="26" height="26" fill="#F97316" shape-rendering="crispEdges"/>
+              <!-- 蛇身-第2节 -->
+              <rect x="392" y="302" width="26" height="26" fill="#EA580C" shape-rendering="crispEdges"/>
+              <!-- 蛇身-第3节 -->
+              <rect x="362" y="302" width="26" height="26" fill="#F97316" shape-rendering="crispEdges"/>
+              <!-- 蛇身-第4节 -->
+              <rect x="332" y="302" width="26" height="26" fill="#EA580C" shape-rendering="crispEdges"/>
+              <!-- 蛇头（亮橙像素方块） -->
+              <rect x="452" y="302" width="26" height="26" fill="#FDBA74" shape-rendering="crispEdges"/>
+              <!-- 蛇头像素眼睛 -->
+              <rect x="468" y="308" width="4" height="4" fill="#0C0E13" shape-rendering="crispEdges"/>
+              <rect x="468" y="318" width="4" height="4" fill="#0C0E13" shape-rendering="crispEdges"/>
+              <!-- 左上角得分（像素风等宽字体） -->
+              <text x="24" y="42" fill="#E7E9EE" font-size="22" font-weight="700" letter-spacing="2"
+                    font-family="'Courier New', ui-monospace, monospace">得分 42</text>
+              <!-- 右上角最高分 -->
+              <text x="936" y="42" fill="#9BA1AD" font-size="18" font-weight="700" letter-spacing="2" text-anchor="end"
+                    font-family="'Courier New', ui-monospace, monospace">最高分 128</text>
+              <!-- 画面右下水印 -->
+              <text x="936" y="522" fill="#3A3D46" font-size="12" text-anchor="end"
+                    font-family="'Courier New', ui-monospace, monospace">JINHUO SNAKE v1.3</text>
+            </svg>
+            <!-- CRT 扫描线质感（纯装饰，不响应鼠标） -->
+            <div class="absolute inset-0 pointer-events-none"
+                 style="background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 4px);"></div>
+          </div>
+          <!-- 画布下方运行环境说明 -->
+          <p id="canvas-meta" class="mt-2.5 flex items-center gap-1.5 text-xs text-on-surface-variant">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>iframe sandbox 加载 · 同源运行 · 游戏包来自对象存储签名 URL</span>
+          </p>
+        </div>
+
+        <!-- 移动端专属：实时榜单 + 操作提示（桌面由右侧栏展示，xl 以下在此兜底） -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 xl:hidden">
+          <div class="bg-surface rounded-lg shadow-card p-4">
+            <h3 class="text-sm font-semibold text-on-surface flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-4 h-4 text-warning shrink-0"></i>实时榜单
+            </h3>
+            <ol class="mt-3 space-y-2 text-sm">
+              <li class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-warning/15 text-warning text-xs font-bold flex items-center justify-center shrink-0">1</span><span class="flex-1 min-w-0 truncate text-on-surface">小初</span><span class="text-on-surface-variant text-xs">1024</span></li>
+              <li class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-surface-container text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">2</span><span class="flex-1 min-w-0 truncate text-on-surface">像素喵</span><span class="text-on-surface-variant text-xs">866</span></li>
+              <li class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-surface-container text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">3</span><span class="flex-1 min-w-0 truncate text-on-surface">矿工老王</span><span class="text-on-surface-variant text-xs">512</span></li>
+            </ol>
+          </div>
+          <div class="bg-surface rounded-lg shadow-card p-4">
+            <h3 class="text-sm font-semibold text-on-surface flex items-center gap-1.5">
+              <i data-lucide="gamepad-2" class="w-4 h-4 text-primary shrink-0"></i>操作提示
+            </h3>
+            <ul class="mt-3 space-y-1.5 text-xs text-on-surface-variant">
+              <li>方向键 / 滑动屏幕控制移动</li>
+              <li>空格键暂停 / 继续</li>
+              <li>吃到食物 +1 分，撞墙或撞自己结束</li>
+            </ul>
+          </div>
+        </div>
+        </div>
+
+        <!-- 右：侧栏（xl 及以上显示） -->
+        <aside id="play-aside" class="hidden xl:block w-60 shrink-0 space-y-4 xl:sticky xl:top-16">
+
+          <!-- 实时榜单卡 -->
+          <div id="live-leaderboard" class="bg-surface rounded-lg shadow-card p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-on-surface flex items-center gap-1.5">
+                <i data-lucide="trophy" class="w-4 h-4 text-warning shrink-0"></i>实时榜单
+              </h3>
+              <span class="inline-flex items-center gap-1 text-[10px] text-on-surface-variant shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>本局在线 3 人
+              </span>
+            </div>
+            <ul class="mt-3 space-y-1.5">
+              <!-- 榜单-第1名 小初 1024 -->
+              <li class="flex items-center gap-2.5 px-2 py-1.5 rounded-md bg-warning/10">
+                <span class="w-5 h-5 rounded-sm bg-warning/20 text-warning text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                <span class="flex-1 text-sm text-on-surface truncate">小初</span>
+                <span class="font-mono text-sm font-bold text-warning">1024</span>
+              </li>
+              <!-- 榜单-第2名 像素喵 866 -->
+              <li class="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-surface-container/60 transition-colors">
+                <span class="w-5 h-5 rounded-sm bg-surface-container-high text-on-surface-variant text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <span class="flex-1 text-sm text-on-surface truncate">像素喵</span>
+                <span class="font-mono text-sm font-semibold text-on-surface">866</span>
+              </li>
+              <!-- 榜单-第3名 矿工老王 512 -->
+              <li class="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-surface-container/60 transition-colors">
+                <span class="w-5 h-5 rounded-sm bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                <span class="flex-1 text-sm text-on-surface truncate">矿工老王</span>
+                <span class="font-mono text-sm font-semibold text-on-surface">512</span>
+              </li>
+            </ul>
+            <p class="mt-3 pt-2.5 border-t border-outline-variant/20 text-[10px] text-on-surface-variant leading-relaxed">榜单每 10 秒通过长连接同步，第一名即当前用户</p>
+          </div>
+
+          <!-- 操作提示卡 -->
+          <div id="control-tips" class="bg-surface rounded-lg shadow-card p-4">
+            <h3 class="text-sm font-semibold text-on-surface flex items-center gap-1.5">
+              <i data-lucide="keyboard" class="w-4 h-4 text-primary shrink-0"></i>操作提示
+            </h3>
+            <ul class="mt-3 space-y-2.5 text-xs text-on-surface-variant">
+              <li class="flex items-center justify-between gap-2">
+                <span class="shrink-0">控制方向</span>
+                <span class="flex items-center gap-1 flex-wrap justify-end">
+                  <kbd class="inline-flex items-center justify-center min-w-[20px] px-1 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant/20 text-[10px] font-mono text-on-surface">↑</kbd>
+                  <kbd class="inline-flex items-center justify-center min-w-[20px] px-1 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant/20 text-[10px] font-mono text-on-surface">↓</kbd>
+                  <kbd class="inline-flex items-center justify-center min-w-[20px] px-1 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant/20 text-[10px] font-mono text-on-surface">←</kbd>
+                  <kbd class="inline-flex items-center justify-center min-w-[20px] px-1 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant/20 text-[10px] font-mono text-on-surface">→</kbd>
+                  <span class="text-on-surface-variant/60">/</span>
+                  <span>滑动</span>
+                </span>
+              </li>
+              <li class="flex items-center justify-between gap-2">
+                <span class="shrink-0">暂停 / 继续</span>
+                <kbd class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant/20 text-[10px] font-mono text-on-surface">Space</kbd>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 页面底部说明 -->
+    <div class="w-full max-w-5xl mx-auto px-6 pb-6">
+      <p id="report-note" class="flex items-center justify-center gap-1.5 text-xs text-on-surface-variant">
+        <i data-lucide="server" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>游戏结束时通过 play_token 上报成绩，服务端校验频控与分数合理性</span>
+      </p>
+    </div>
+  </main>
+  <!-- @main-content:end -->
+
+  <!-- 预编译动态切换所需的工具类（隐藏种子节点，仅供 Tailwind 提前生成样式） -->
+  <div class="hidden fixed inset-0 z-[60] animate-spin overflow-hidden" aria-hidden="true"></div>
+
+  <script>lucide.createIcons();</script>
+  <script>
+    $(function () {
+
+      // ===== 1. play_token 有效期倒计时 =====
+      // 初始剩余 09:32（572 秒），每秒递减并刷新徽章文案；
+      // 归零后停止计时，切换为红色「门票已过期」徽章。
+      // 真实实现：到期后应断开成绩上报通道、冻结画布并引导用户重新购票。
+      var remain = 9 * 60 + 32;
+      var tokenTimer = setInterval(function () {
+        remain--;
+        if (remain <= 0) {
+          clearInterval(tokenTimer);
+          $('#token-badge-active').hide();
+          $('#token-badge-expired').css('display', 'inline-flex');
+          console.log('play_token 已过期：断开成绩上报，提示重新购票');
+          return;
+        }
+        var mm = String(Math.floor(remain / 60)).padStart(2, '0');
+        var ss = String(remain % 60).padStart(2, '0');
+        $('#token-text').text('门票有效 · 剩余 ' + mm + ':' + ss);
+      }, 1000);
+
+      // ===== 2. 成绩上报 toast：8 秒后模拟自动消失 =====
+      // 真实实现：由 iframe 内游戏通过 postMessage 上报分数，运行时校验 play_token
+      // 后调服务端接口，成功后弹出本 toast；此处仅演示自动消退动效。
+      setTimeout(function () {
+        $('#score-toast').css({ opacity: '0', transform: 'translateX(16px)' });
+        setTimeout(function () { $('#score-toast').hide(); }, 500);
+      }, 8000);
+
+      // ===== 3. 刷新：重载游戏 iframe =====
+      // 点击后图标旋转给反馈；真实实现应重新请求对象存储签名 URL 并重载 iframe。
+      $('#btn-refresh').on('click', function () {
+        $('#icon-refresh').addClass('animate-spin');
+        setTimeout(function () { $('#icon-refresh').removeClass('animate-spin'); }, 700);
+        console.log('重新请求对象存储签名 URL 并重载游戏 iframe');
+      });
+
+      // ===== 4. 全屏（模拟） =====
+      // 点击后给画布容器 toggle 全屏态 class（fixed inset-0 铺满视口 + 取消圆角），
+      // 同时锁定 body 滚动；再次点击恢复原布局。
+      // 真实实现应调用 gameCanvasWrap.requestFullscreen()，并在 fullscreenchange
+      // 事件中同步按钮图标（maximize-2 / minimize-2）与退出全屏逻辑。
+      $('#btn-fullscreen').on('click', function () {
+        var $wrap = $('#game-canvas-wrap');
+        $wrap.toggleClass('fixed inset-0 z-[60] rounded-xl');
+        $('body').toggleClass('overflow-hidden');
+      });
+
+    });
+  </script>
+</body>
+
+</html>

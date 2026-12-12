@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上架提交 · 烬火游戏</title>
+
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/jquery/jquery-3.7.1.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/lucide/lucide-1.11.0.min.js"></script>
+  <script src="https://lf-code-agent.coze.cn/obj/x-ai-cn/cdn/tailwindcss/tailwindcss-browser-4.2.4.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      /* === 品牌色：烬火橙（暗夜余烬） === */
+      --color-primary:              #F97316;
+      --color-primary-container:    #7C2D12;
+      --color-on-primary:           #201207;
+      /* === 背景 / 表面（中性冷调深色阶梯） === */
+      --color-background:                 #1C1E22;
+      --color-surface-container-lowest:   #17181C;
+      --color-surface:                    #22242A;
+      --color-surface-container:          #26282F;
+      --color-surface-container-high:     #2C2E36;
+      --color-surface-container-highest:  #33363F;
+      /* === 文字 === */
+      --color-on-surface:           #E7E9EE;
+      --color-on-surface-variant:   #9BA1AD;
+      /* === 功能色 === */
+      --color-success:  #22c55e;
+      --color-error:    #ef4444;
+      --color-warning:  #f59e0b;
+      /* === 边框 === */
+      --color-outline:          #3A3D46;
+      --color-outline-variant:  #2A2D34;
+      /* === 圆角 === */
+      --radius-sm:   0.375rem;
+      --radius-md:   0.5rem;
+      --radius-lg:   0.75rem;
+      --radius-xl:   1rem;
+      --radius-2xl:  1.25rem;
+      --radius-full: 9999px;
+      /* === 阴影（深色主题加重） === */
+      --shadow-card:   0 2px 8px rgba(0,0,0,0.35);
+      --shadow-float:  0 10px 25px rgba(0,0,0,0.45);
+      --shadow-dialog: 0 25px 50px rgba(0,0,0,0.55);
+      --shadow-glow:   0 0 20px rgba(249,115,22,0.35);
+      /* === 字体 === */
+      --font-sans: "Noto Sans SC", system-ui, sans-serif;
+    }
+  </style>
+
+  <!-- 图片兜底 -->
+  <script>
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cat = img.getAttribute('data-category') || '其他';
+      const alt = img.getAttribute('alt') || '';
+      const label = esc(alt.length > 8 ? alt.slice(0, 8) + '…' : alt);
+      const icons = { '人物': '👤', '自然风景': '🏞', '动物': '🐾', '建筑城市': '🏙', '运动体育': '⚽', '交通工具': '🚗', '食物': '🍽', '服饰时尚': '👗', '商业科技': '💼', '游戏娱乐': '🎮', '艺术': '🎨', '其他': '🖼' };
+      const icon = icons[cat] || '🖼';
+      const w = img.width || 400, h = img.height || 300;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="%23f3f4f6"/><text x="50%" y="45%" text-anchor="middle" font-size="${Math.min(w, h) * 0.18}" dominant-baseline="central">${icon}</text><text x="50%" y="68%" text-anchor="middle" font-size="${Math.min(w, h) * 0.07}" fill="%239ca3af" font-family="system-ui,sans-serif" dominant-baseline="central">${label}</text></svg>`;
+      img.src = 'data:image/svg+xml,' + svg;
+    }, true);
+  </script>
+</head>
+
+<body class="bg-background text-on-surface font-sans">
+
+  <!-- @nav:start 导航组件，不需要的页面则不要复制此段（从 @nav:start 到 @nav:end） -->
+  <header class="bg-surface/90 backdrop-blur sticky top-0 z-40 h-16 flex items-center justify-between px-6 border-b border-outline-variant/20">
+    <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
+      <a href="games.html" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center shadow-glow">
+          <i data-lucide="flame" class="w-5 h-5 text-on-primary"></i>
+        </span>
+        <span class="font-bold text-lg tracking-wide">烬火游戏</span>
+      </a>
+      <!-- 桌面端导航 -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="games.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="gamepad" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>游戏中心
+        </a>
+        <a href="workshop.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-primary bg-primary/10" aria-current="page">
+          <i data-lucide="hammer" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>创作工坊
+        </a>
+        <a href="admin-games.html" class="px-3 py-1.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4 inline-block align-[-2px] mr-1"></i>审核中心
+        </a>
+      </nav>
+      <div class="hidden md:flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container">
+          <i data-lucide="coins" class="w-4 h-4 text-warning"></i>
+          <span class="text-sm font-semibold text-warning">1,280</span>
+          <span class="text-xs text-on-surface-variant">火币</span>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-surface" title="小初">初</div>
+      </div>
+      <!-- 移动端汉堡按钮 -->
+      <button id="btn-mobile-nav" class="md:hidden w-10 h-10 rounded-md bg-surface-container flex items-center justify-center text-on-surface" aria-label="打开菜单">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <!-- 移动端抽屉菜单 -->
+    <div id="nav-mobile-drawer" class="hidden md:hidden absolute top-16 left-0 right-0 bg-surface border-b border-outline-variant/30 shadow-float">
+      <nav class="flex flex-col p-4 gap-1">
+        <a href="games.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="gamepad" class="w-4 h-4"></i>游戏中心
+        </a>
+        <a href="workshop.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-primary bg-primary/10" aria-current="page">
+          <i data-lucide="hammer" class="w-4 h-4"></i>创作工坊
+        </a>
+        <a href="admin-games.html" class="flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>审核中心
+        </a>
+      </nav>
+      <div class="flex items-center justify-between px-4 pb-4">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container">
+          <i data-lucide="coins" class="w-4 h-4 text-warning"></i>
+          <span class="text-sm font-semibold text-warning">1,280</span>
+          <span class="text-xs text-on-surface-variant">火币</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-on-surface-variant">小初</span>
+          <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-surface text-sm" title="小初">初</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- @nav:end 导航组件，不需要的页面则不要复制此段 -->
+
+  <main class="max-w-7xl mx-auto w-full px-4 md:px-6 py-5 md:py-8 min-h-[calc(100vh-4rem)]">
+    <!-- @main-content:start -->
+
+    <!-- 页头：返回工坊 + 标题 -->
+    <div id="page-header" class="flex items-center gap-4 mb-8">
+      <a id="link-back-workshop" href="workshop.html" title="返回创作工坊"
+         class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors shrink-0">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </a>
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold text-on-surface">上架提交</h1>
+        <p class="text-sm text-on-surface-variant mt-0.5">把 GDevelop 导出的游戏包发布到烬火游戏中心，通常 24 小时内完成审核</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ==================== 左栏：主表单 ==================== -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 步骤一卡片：上传游戏包 -->
+        <section id="card-step-1" class="bg-surface rounded-xl shadow-card border border-outline-variant/20">
+          <header class="flex items-center gap-3 px-5 py-4 border-b border-outline-variant/20">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-base font-semibold text-on-surface">上传游戏包</h2>
+              <p class="text-xs text-on-surface-variant mt-0.5">仅支持 GDevelop 导出的 HTML5 zip 包</p>
+            </div>
+            <span id="scan-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium bg-success/15 text-success shrink-0">
+              <i data-lucide="check-circle" class="w-3 h-3"></i>安检通过
+            </span>
+          </header>
+
+          <div class="p-5">
+            <!-- 拖拽上传区 -->
+            <div id="dropzone"
+                 class="border-2 border-dashed border-outline-variant/50 rounded-xl bg-surface-container/40 px-6 py-10 text-center cursor-pointer transition-all duration-200 hover:border-primary/50 hover:bg-primary/5">
+              <span class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto">
+                <i data-lucide="upload-cloud" class="w-7 h-7 text-primary"></i>
+              </span>
+              <p class="mt-3 text-sm font-medium text-on-surface">拖拽 GDevelop 导出的 zip 到这里，或<span class="text-primary">点击选择</span></p>
+              <p class="mt-1 text-xs text-on-surface-variant">仅支持 .zip，≤ 50MB，必须含 index.html</p>
+            </div>
+
+            <!-- 已上传文件行（上传完成态） -->
+            <div id="file-row" class="mt-4 flex items-center gap-3 rounded-lg bg-surface-container px-4 py-3">
+              <span class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <i data-lucide="file-archive" class="w-5 h-5 text-primary"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium text-on-surface truncate">我的像素跑酷.zip</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">8.6MB · 128 个文件 · 刚刚上传</p>
+              </div>
+              <button id="btn-remove-file" title="移除文件"
+                      class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- 安检扫描清单（6 项全部通过） -->
+            <div id="scan-list" class="mt-4 rounded-lg border border-outline-variant/20 divide-y divide-outline-variant/20 overflow-hidden bg-surface-container/20">
+              <!-- 安检清单-项1：包大小检查 -->
+              <div class="scan-item flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container/40 transition-colors">
+                <span class="relative w-5 h-5 shrink-0">
+                  <span class="scan-pending absolute inset-0 flex items-center justify-center transition-all duration-300 opacity-0 scale-50">
+                    <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant/70"></i>
+                  </span>
+                  <span class="scan-check absolute inset-0 flex items-center justify-center transition-all duration-300">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                  </span>
+                </span>
+                <p class="text-sm text-on-surface flex-1 min-w-0">包大小检查</p>
+                <span class="text-xs text-on-surface-variant shrink-0">8.6MB ≤ 50MB</span>
+              </div>
+              <!-- 安检清单-项2：文件数检查 -->
+              <div class="scan-item flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container/40 transition-colors">
+                <span class="relative w-5 h-5 shrink-0">
+                  <span class="scan-pending absolute inset-0 flex items-center justify-center transition-all duration-300 opacity-0 scale-50">
+                    <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant/70"></i>
+                  </span>
+                  <span class="scan-check absolute inset-0 flex items-center justify-center transition-all duration-300">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                  </span>
+                </span>
+                <p class="text-sm text-on-surface flex-1 min-w-0">文件数检查</p>
+                <span class="text-xs text-on-surface-variant shrink-0">128 个 ≤ 500</span>
+              </div>
+              <!-- 安检清单-项3：入口文件检查 -->
+              <div class="scan-item flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container/40 transition-colors">
+                <span class="relative w-5 h-5 shrink-0">
+                  <span class="scan-pending absolute inset-0 flex items-center justify-center transition-all duration-300 opacity-0 scale-50">
+                    <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant/70"></i>
+                  </span>
+                  <span class="scan-check absolute inset-0 flex items-center justify-center transition-all duration-300">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                  </span>
+                </span>
+                <p class="text-sm text-on-surface flex-1 min-w-0">入口文件检查</p>
+                <span class="text-xs text-on-surface-variant shrink-0">index.html 存在</span>
+              </div>
+              <!-- 安检清单-项4：文件类型白名单 -->
+              <div class="scan-item flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container/40 transition-colors">
+                <span class="relative w-5 h-5 shrink-0">
+                  <span class="scan-pending absolute inset-0 flex items-center justify-center transition-all duration-300 opacity-0 scale-50">
+                    <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant/70"></i>
+                  </span>
+                  <span class="scan-check absolute inset-0 flex items-center justify-center transition-all duration-300">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                  </span>
+                </span>
+                <p class="text-sm text-on-surface flex-1 min-w-0">文件类型白名单</p>
+                <span class="text-xs text-on-surface-variant shrink-0">全部命中允许的扩展名</span>
+              </div>
+              <!-- 安检清单-项5：路径穿越检查 -->
+              <div class="scan-item flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container/40 transition-colors">
+                <span class="relative w-5 h-5 shrink-0">
+                  <span class="scan-pending absolute inset-0 flex items-center justify-center transition-all duration-300 opacity-0 scale-50">
+                    <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant/70"></i>
+                  </span>
+                  <span class="scan-check absolute inset-0 flex items-center justify-center transition-all duration-300">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                  </span>
+                </span>
+                <p class="text-sm text-on-surface flex-1 min-w-0">路径穿越检查</p>
+                <span class="text-xs text-on-surface-variant font-mono shrink-0">未发现 ..</span>
+              </div>
+              <!-- 安检清单-项6：危险代码扫描 -->
+              <div class="scan-item flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container/40 transition-colors">
+                <span class="relative w-5 h-5 shrink-0">
+                  <span class="scan-pending absolute inset-0 flex items-center justify-center transition-all duration-300 opacity-0 scale-50">
+                    <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant/70"></i>
+                  </span>
+                  <span class="scan-check absolute inset-0 flex items-center justify-center transition-all duration-300">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                  </span>
+                </span>
+                <p class="text-sm text-on-surface flex-1 min-w-0">危险代码扫描</p>
+                <span class="text-xs text-on-surface-variant font-mono shrink-0">无 eval / new Function / 外链</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 步骤二卡片：游戏资料 -->
+        <section id="card-step-2" class="bg-surface rounded-xl shadow-card border border-outline-variant/20">
+          <header class="flex items-center gap-3 px-5 py-4 border-b border-outline-variant/20">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-base font-semibold text-on-surface">游戏资料</h2>
+              <p class="text-xs text-on-surface-variant mt-0.5">将展示在游戏中心详情页，请认真填写</p>
+            </div>
+          </header>
+
+          <div class="p-5 space-y-5">
+            <!-- 游戏名称 -->
+            <div>
+              <label for="input-name" class="block text-sm font-medium text-on-surface mb-1.5">游戏名称</label>
+              <input id="input-name" type="text" value="我的像素跑酷" placeholder="给游戏起个响亮的名字"
+                     class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors" />
+            </div>
+
+            <!-- 游戏简介 -->
+            <div>
+              <label for="input-desc" class="block text-sm font-medium text-on-surface mb-1.5">游戏简介</label>
+              <textarea id="input-desc" rows="3" placeholder="两三句话介绍玩法与亮点"
+                        class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors resize-none leading-relaxed">一款横版像素风跑酷游戏，在城市屋顶间飞跃，躲避障碍并收集金币，速度会越跑越快。
+包含 3 个手工关卡与无尽模式，本地保存最高分纪录，支持手柄操作。</textarea>
+            </div>
+
+            <!-- 游戏分类 -->
+            <div>
+              <label for="select-category" class="block text-sm font-medium text-on-surface mb-1.5">游戏分类</label>
+              <select id="select-category"
+                      class="w-full bg-surface-container border-none rounded-md px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors">
+                <option value="casual" selected>休闲</option>
+                <option value="puzzle">解谜</option>
+                <option value="board">棋类</option>
+                <option value="online">联机</option>
+              </select>
+            </div>
+
+            <!-- 游戏封面 -->
+            <div>
+              <p class="block text-sm font-medium text-on-surface mb-1.5">游戏封面</p>
+              <div id="cover-box" title="点击重新上传封面"
+                   class="relative rounded-lg overflow-hidden cursor-pointer group border border-outline-variant/20 max-w-md">
+                <img id="cover-img" src="https://picsum.photos/seed/pixelrun-cover/640/360"
+                     alt="像素跑酷游戏封面，像素小人在屋顶间奔跑跳跃" data-category="游戏娱乐"
+                     class="w-full aspect-video object-cover" />
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                  <span class="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface/90 text-sm text-on-surface">
+                    <i data-lucide="image" class="w-4 h-4 text-primary"></i>更换封面
+                  </span>
+                </div>
+              </div>
+              <p class="mt-1.5 text-xs text-on-surface-variant">已上传 16:9 封面 · 建议尺寸 1280×720 · 点击图片可重新上传</p>
+            </div>
+
+            <!-- 定价 -->
+            <div>
+              <p class="block text-sm font-medium text-on-surface mb-1.5">定价</p>
+              <div class="grid grid-cols-2 gap-3">
+                <!-- 定价选项-免费 -->
+                <div id="price-free" class="cursor-pointer rounded-lg border border-outline-variant/40 bg-surface-container/40 p-4 transition-all duration-200 hover:border-primary/40">
+                  <div class="flex items-center gap-2">
+                    <span class="price-dot w-4 h-4 rounded-full border-2 border-on-surface-variant/50 flex items-center justify-center transition-colors shrink-0">
+                      <span class="dot-inner w-2 h-2 rounded-full bg-primary transition-transform duration-200 scale-0"></span>
+                    </span>
+                    <span class="text-sm font-semibold text-on-surface">免费</span>
+                  </div>
+                  <p class="mt-1.5 text-xs text-on-surface-variant leading-relaxed">玩家 0 火币畅玩，靠曝光积累人气</p>
+                </div>
+                <!-- 定价选项-火币定价（当前选中） -->
+                <div id="price-paid" class="cursor-pointer rounded-lg border border-primary bg-primary/10 p-4 transition-all duration-200 hover:border-primary/60">
+                  <div class="flex items-center gap-2">
+                    <span class="price-dot w-4 h-4 rounded-full border-2 border-primary flex items-center justify-center transition-colors shrink-0">
+                      <span class="dot-inner w-2 h-2 rounded-full bg-primary transition-transform duration-200 scale-100"></span>
+                    </span>
+                    <span class="text-sm font-semibold text-on-surface">火币定价</span>
+                  </div>
+                  <p class="mt-1.5 text-xs text-on-surface-variant leading-relaxed">玩家支付火币解锁完整游戏</p>
+                </div>
+              </div>
+              <!-- 火币定价展开区 -->
+              <div id="price-panel" class="mt-3 rounded-lg bg-surface-container/60 p-4">
+                <div class="flex flex-wrap items-center gap-3">
+                  <div class="relative w-44 shrink-0">
+                    <input id="input-price" type="number" min="1" max="9999" value="50"
+                           class="w-full bg-surface-container-high border-none rounded-md pl-3 pr-12 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant pointer-events-none">火币</span>
+                  </div>
+                  <p class="text-xs text-on-surface-variant">平台抽成 30%，作者得 70%（当前 0 抽成活动期）</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 提交区 -->
+        <div id="submit-area" class="bg-surface rounded-xl shadow-card border border-outline-variant/20 p-5">
+          <button id="btn-submit"
+                  class="w-full bg-primary text-on-primary rounded-md py-3 text-base font-semibold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all">
+            <i data-lucide="rocket" class="w-5 h-5"></i><span id="btn-submit-text">提交审核</span>
+          </button>
+          <p class="mt-3 text-xs text-on-surface-variant flex items-center justify-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>提交后先过 AI 安检初筛，再由管理员终审，通常 24h 内完成
+          </p>
+        </div>
+
+        <!-- 提交成功状态卡（默认隐藏，提交后显示） -->
+        <div id="success-card" class="hidden bg-surface rounded-xl shadow-card border border-outline-variant/20 p-10 text-center">
+          <span class="w-16 h-16 rounded-full bg-success/15 flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle" class="w-9 h-9 text-success"></i>
+          </span>
+          <h2 class="mt-4 text-xl font-bold text-on-surface">已提交审核</h2>
+          <p class="mt-2 text-sm text-on-surface-variant max-w-md mx-auto leading-relaxed">《我的像素跑酷》已进入审核队列，安检 6 项全部通过。审核结果将通过站内信通知你，通常 24 小时内完成。</p>
+          <div class="mt-6 flex items-center justify-center gap-3">
+            <a href="workshop.html" class="bg-primary text-on-primary px-5 py-2.5 rounded-md text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all inline-flex items-center gap-2">
+              <i data-lucide="hammer" class="w-4 h-4"></i>返回创作工坊
+            </a>
+            <a href="games.html" class="bg-surface-container text-on-surface border-none px-5 py-2.5 rounded-md text-sm font-medium hover:bg-surface-container-high active:scale-[0.98] transition-all inline-flex items-center gap-2">
+              <i data-lucide="gamepad" class="w-4 h-4"></i>去游戏中心逛逛
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 右栏：须知与流程 ==================== -->
+      <aside class="lg:col-span-4 space-y-6">
+
+        <!-- 上架须知 -->
+        <section id="card-notice" class="bg-surface rounded-xl shadow-card border border-outline-variant/20 p-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            </span>
+            <h2 class="text-base font-semibold text-on-surface">上架须知</h2>
+          </div>
+          <ul class="mt-4 space-y-3">
+            <li class="flex gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0 mt-[7px]"></span>
+              <p class="text-sm text-on-surface-variant leading-relaxed">包体 <span class="text-on-surface font-medium">≤ 50MB</span>，超出上限将无法上传</p>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0 mt-[7px]"></span>
+              <p class="text-sm text-on-surface-variant leading-relaxed">必须包含 <span class="text-on-surface font-medium font-mono">index.html</span> 作为游戏入口</p>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0 mt-[7px]"></span>
+              <p class="text-sm text-on-surface-variant leading-relaxed">只允许 <span class="text-on-surface font-medium font-mono text-xs">html / js / css / png / jpg / gif / webp / mp3 / ogg / json</span></p>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0 mt-[7px]"></span>
+              <p class="text-sm text-on-surface-variant leading-relaxed">禁止 <span class="text-on-surface font-medium font-mono">eval</span>、<span class="text-on-surface font-medium font-mono">new Function</span>、外链请求与读写 <span class="text-on-surface font-medium font-mono">document.cookie</span></p>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0 mt-[7px]"></span>
+              <p class="text-sm text-on-surface-variant leading-relaxed">文件路径不得包含 <span class="text-on-surface font-medium font-mono">..</span></p>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-error/80 shrink-0 mt-[7px]"></span>
+              <p class="text-sm text-on-surface-variant leading-relaxed">违反以上任一条将被<span class="text-error font-medium">直接拒绝</span></p>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 审核流程 -->
+        <section id="card-process" class="bg-surface rounded-xl shadow-card border border-outline-variant/20 p-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="list-checks" class="w-4 h-4"></i>
+            </span>
+            <h2 class="text-base font-semibold text-on-surface">审核流程</h2>
+          </div>
+          <ol class="mt-5">
+            <!-- 流程步骤1：上传游戏包（已完成） -->
+            <li class="flex gap-3">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="w-6 h-6 rounded-full bg-success/15 text-success flex items-center justify-center">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="w-0.5 flex-1 min-h-[24px] bg-success/40 my-1 rounded-full"></span>
+              </div>
+              <div class="pb-5">
+                <p class="text-sm font-medium text-on-surface">上传游戏包</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">已完成 · 8.6MB / 128 个文件</p>
+              </div>
+            </li>
+            <!-- 流程步骤2：自动安检（进行中，高亮） -->
+            <li class="flex gap-3">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-glow animate-pulse">
+                  <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="w-0.5 flex-1 min-h-[24px] bg-outline-variant/60 my-1 rounded-full"></span>
+              </div>
+              <div class="pb-5">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-semibold text-primary">自动安检</p>
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-primary/15 text-primary">进行中</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-0.5">约 1 分钟 · 扫描包体、入口与危险代码</p>
+              </div>
+            </li>
+            <!-- 流程步骤3：AI 初筛（等待） -->
+            <li class="flex gap-3">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="w-6 h-6 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant text-xs flex items-center justify-center">3</span>
+                <span class="w-0.5 flex-1 min-h-[24px] bg-outline-variant/60 my-1 rounded-full"></span>
+              </div>
+              <div class="pb-5">
+                <p class="text-sm font-medium text-on-surface-variant">AI 初筛</p>
+                <p class="text-xs text-on-surface-variant/70 mt-0.5">内容合规与可玩性自动评估</p>
+              </div>
+            </li>
+            <!-- 流程步骤4：人工终审（等待） -->
+            <li class="flex gap-3">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="w-6 h-6 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant text-xs flex items-center justify-center">4</span>
+                <span class="w-0.5 flex-1 min-h-[24px] bg-outline-variant/60 my-1 rounded-full"></span>
+              </div>
+              <div class="pb-5">
+                <p class="text-sm font-medium text-on-surface-variant">人工终审</p>
+                <p class="text-xs text-on-surface-variant/70 mt-0.5">管理员复核并给出通过 / 驳回结论</p>
+              </div>
+            </li>
+            <!-- 流程步骤5：正式上架（等待） -->
+            <li class="flex gap-3">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="w-6 h-6 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant text-xs flex items-center justify-center">5</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-on-surface-variant">正式上架</p>
+                <p class="text-xs text-on-surface-variant/70 mt-0.5">进入游戏中心并向全部玩家展示</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 通过后你将获得 -->
+        <section id="card-rewards" class="bg-surface rounded-xl shadow-card border border-outline-variant/20 p-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="coins" class="w-4 h-4"></i>
+            </span>
+            <h2 class="text-base font-semibold text-on-surface">通过后你将获得</h2>
+          </div>
+          <div class="mt-4 space-y-4">
+            <!-- 权益1：游戏中心展示位 -->
+            <div class="flex gap-3">
+              <span class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="layout-grid" class="w-4.5 h-4.5"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-on-surface">游戏中心展示位</p>
+                <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">通过后自动进入「新上架」推荐位，获得首周曝光</p>
+              </div>
+            </div>
+            <!-- 权益2：成绩榜单 -->
+            <div class="flex gap-3">
+              <span class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="trophy" class="w-4.5 h-4.5"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-on-surface">成绩榜单</p>
+                <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">玩家成绩自动进入全网榜单，最高分与通关率实时更新</p>
+              </div>
+            </div>
+            <!-- 权益3：数据统计 -->
+            <div class="flex gap-3">
+              <span class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="bar-chart-3" class="w-4.5 h-4.5"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-on-surface">数据统计</p>
+                <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">游玩次数、通关率、留存等数据看板（第 2 期含内购分成）</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- @main-content:end -->
+  </main>
+
+  <script>
+    $(function () {
+      // ============ 安检清单状态切换 ============
+      // done=true 显示绿勾，false 显示等待时钟
+      function setItemState($item, done) {
+        $item.find('.scan-check').toggleClass('opacity-0 scale-50', !done);
+        $item.find('.scan-pending').toggleClass('opacity-0 scale-50', done);
+      }
+
+      var scanning = false;
+      // 模拟上传 + 安检扫描：重置为等待态后逐项 300ms 打勾，全部完成后显示「安检通过」徽章
+      // 真实实现：此处应调用分片上传接口 POST /api/games/package，轮询 GET /api/games/package/:id/scan 拿逐项结果
+      function startScan() {
+        if (scanning) return;
+        scanning = true;
+        $('#file-row').removeClass('hidden');
+        $('#scan-badge').addClass('hidden');
+        var $items = $('.scan-item');
+        $items.each(function () { setItemState($(this), false); });
+        $items.each(function (i) {
+          var $item = $(this);
+          setTimeout(function () { setItemState($item, true); }, 400 + i * 300);
+        });
+        setTimeout(function () {
+          $('#scan-badge').removeClass('hidden');
+          scanning = false;
+        }, 400 + $items.length * 300);
+      }
+
+      // ============ 拖拽上传区交互 ============
+      // 真实实现：drop 事件读取 e.originalEvent.dataTransfer.files，校验 .zip 后缀与 50MB 上限后走上传接口
+      $('#dropzone').on({
+        click: function () { startScan(); },
+        dragover: function (e) {
+          e.preventDefault();
+          $(this).css({ borderColor: 'rgba(249,115,22,0.7)', backgroundColor: 'rgba(249,115,22,0.08)' });
+        },
+        dragleave: function (e) {
+          e.preventDefault();
+          $(this).css({ borderColor: '', backgroundColor: '' });
+        },
+        drop: function (e) {
+          e.preventDefault();
+          $(this).css({ borderColor: '', backgroundColor: '' });
+          startScan();
+        }
+      });
+
+      // 移除文件：隐藏文件行、清单回到等待态、隐藏安检徽章（可重新点击上传区上传）
+      $('#btn-remove-file').on('click', function () {
+        if (scanning) return;
+        $('#file-row').addClass('hidden');
+        $('#scan-badge').addClass('hidden');
+        $('.scan-item').each(function () { setItemState($(this), false); });
+      });
+
+      // ============ 定价 radio 卡片切换 ============
+      function setPricing(type) {
+        var paid = (type === 'paid');
+        // 卡片选中态
+        $('#price-paid').toggleClass('border-primary bg-primary/10', paid)
+                        .toggleClass('border-outline-variant/40 bg-surface-container/40', !paid);
+        $('#price-paid').find('.price-dot').toggleClass('border-primary', paid).toggleClass('border-on-surface-variant/50', !paid);
+        $('#price-paid').find('.dot-inner').toggleClass('scale-100', paid).toggleClass('scale-0', !paid);
+        $('#price-free').toggleClass('border-primary bg-primary/10', !paid)
+                        .toggleClass('border-outline-variant/40 bg-surface-container/40', paid);
+        $('#price-free').find('.price-dot').toggleClass('border-primary', !paid).toggleClass('border-on-surface-variant/50', paid);
+        $('#price-free').find('.dot-inner').toggleClass('scale-100', !paid).toggleClass('scale-0', paid);
+        // 火币定价展开价格输入，免费则收起
+        $('#price-panel').toggleClass('hidden', !paid);
+      }
+      $('#price-free').on('click', function () { setPricing('free'); });
+      $('#price-paid').on('click', function () { setPricing('paid'); });
+
+      // ============ 封面更换 ============
+      // 真实实现：点击触发隐藏的 <input type="file" accept="image/*">，校验 16:9 比例后上传并回填预览
+      $('#cover-box').on('click', function () {
+        var seed = 'pixelrun-' + Date.now();
+        $('#cover-img').attr('src', 'https://picsum.photos/seed/' + seed + '/640/360');
+        console.log('模拟重新上传封面，seed =', seed);
+      });
+
+      // ============ 提交审核 ============
+      // 真实实现：序列化资料表单 + 已上传文件 ID，调 POST /api/games/submit，成功后跳转工坊
+      $('#btn-submit').on('click', function () {
+        var name = $.trim($('#input-name').val());
+        if (!name) {
+          $('#input-name').addClass('ring-2 ring-error/50').focus();
+          return;
+        }
+        var $btn = $(this);
+        if ($btn.prop('disabled')) return;
+        $btn.prop('disabled', true).addClass('opacity-60 cursor-wait');
+        $('#btn-submit-text').text('提交中…');
+        setTimeout(function () {
+          $('#card-step-1, #card-step-2, #submit-area').addClass('hidden');
+          $('#success-card').removeClass('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 900);
+      });
+
+      // 名称输入时清除错误态
+      $('#input-name').on('input', function () {
+        $(this).removeClass('ring-2 ring-error/50');
+      });
+    });
+  </script>
+  <script>
+    // 移动端抽屉菜单开合
+    $(function () {
+      $('#btn-mobile-nav').on('click', function () {
+        $('#nav-mobile-drawer').toggleClass('hidden');
+      });
+      $('#nav-mobile-drawer a').on('click', function () {
+        $('#nav-mobile-drawer').addClass('hidden');
+      });
+    });
+  </script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

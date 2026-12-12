@@ -1,0 +1,11 @@
+{
+  "name": "ember-run",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "title": "余烬快跑",
+  "description": "烬火官方参考游戏：横版跑酷，随机种子驱动，服务端物理参数优先",
+  "configSchema": {
+    "physics": ["gravity", "jumpForce", "speed", "speedRampSec"],
+    "notes": "window.JINHUO_SESSION.config.physics 为服务端下发值（以服务端为准），本地常量仅 fallback"
+  }
+}
