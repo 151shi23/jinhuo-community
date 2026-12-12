@@ -769,7 +769,7 @@ draft/pending/online/rejected/offline：submit（draft/rejected/offline→pendin
 
 ### E2E 脚本（第 9 期适配后计数）
 - `checkup.cjs` 25 项 / `e2e-play.cjs` 30 项 / `e2e-anticheat.cjs` 37 项 / `e2e-gomoku.cjs` 24 项 / `e2e-secure.cjs` 16 项——**全部断言指向 jiling-run 唯一游戏**；e2e-play 自建 e2e-pong/e2e-broken fixture（python zipfile 打包→S3→INSERT，尾部清理）；e2e-anticheat A7a 运行时种子 gomoku-official + A7c 自建 e2e-anticheat-ws 临时工坊游戏（尾部清理）；e2e-gomoku 开头 INSERT gomoku-official fixture
-- **e2e 前提**：TOKEN 类凭证一律运行时 login（user37 密码 `E2eA#2026x`，PASS_A）；playwright 需 `executablePath='/root/.cache/ms-playwright/chromium-1161/chrome-linux/chrome'`（缓存可能被清）
+- **e2e 前提**：TOKEN 类凭证一律运行时 login（user37 密码读取环境变量 `E2E_PASSWORD`，PASS_A）；playwright 需 `executablePath='/root/.cache/ms-playwright/chromium-1161/chrome-linux/chrome'`（缓存可能被清）
 - **B2/A1-pre 状态等待（CRITICAL）**：等待 `__jilingState` 的轮询 break 条件必须 `st.state === 'menu'`（loading 对象 truthy，`if (st) break` 会在 loading 态提前退出导致后续 Space 被守卫忽略——B4/B5 连锁假失败）
 - e2e 需先 goto `/games` 注入 localStorage user/token 再 goto play 页（play 页 phase 状态机 gate→playing）
 
@@ -787,7 +787,7 @@ draft/pending/online/rejected/offline：submit（draft/rejected/offline→pendin
 ### 第 11 期（v1.1.2）：24 张皮肤贴图 ORB 缺口 + 联机端到端验证
 - **用户报告「贴图缺这个缺那个 / 联机全改错了」**。审计脚本 `.cozeproj/scripts/audit-assets.cjs` 实锤：启动时 `loadSkinSprites()`（engine.js）对每套皮肤发 `<id>_<frame>.png` 请求，candy/forest/ocean/lava/shadow/gold 这 6 套**无独立素材文件**（v1.0.0 原包同样没有，靠 onerror→染色回落），在 no-cors 透明沙箱下走 **`net::ERR_BLOCKED_BY_ORB`**（Chrome Opaque Response Blocking，请求 .png 但返回 text/html 404 页被拦）→ 表现就是「缺贴图」。截图见 24 个 BLOCKED_BY_ORB。
 - **修复 = 补齐 6 套皮肤 × 4 帧（run/run2/slide/idle）共 24 张真实 PNG**，放 `uploads/快跑/`，loadSkinSprites 用相对路径自动加载成功、换肤真实变色、不再 ORB。生成脚本逻辑（python3 heredoc + PIL）：取 `ASSETS` crop 区（engine.js：run=player_run_side.png(334,200,402,594)、run2=player_run_side_2.png(297,212,423,567)、slide=player_slide_side.png(172,365,586,299)、idle=player_idle_front.png(296,136,430,756)。**注意 crop 是 {x,y,w,h} 不是 {left,top,right,bottom}**，PIL 要用 `(x, y, x+w, y+h)`）→ `ImageChops.multiply(RGB, 纯色图)` → 回填 alpha → 存 PNG。皮肤色：#ff9ec4 candy / #7de08a forest / #63c9f0 ocean / #ff9a5a lava / #b48cf0 shadow / #ffd34d gold。
-- **联机端到端（真双人）**：`.cozeproj/scripts/e2e-race.cjs` A(user37) 建房→捕获房码→B(id40 `race-e2e-b@example.com`/`E2eB#2026x`，见 `race-setup.cjs` 造号)凭码加入→双方点 racestart 开跑→progress 每 2s 上报里程→A finish 结算排名→清理。实测核心链路 18/19（唯一 FAIL 是脚本清理：跑完后角色已离 race 视图找不到 `raceraceleave` 按钮，非功能 bug）。**房码捕获**：游戏对 `<id>_<frame>.png` 之外，`jinhuo:race:ok` 由父页 postToGame 发回 iframe，在 iframe 里 `window.addEventListener('message')` 捕获 `d.data.data.code`。race 视图按钮 id：racecreate/racejoin/racestart/racerefresh/raceraceleave。
+- **联机端到端（真双人）**：`.cozeproj/scripts/e2e-race.cjs` A(user37) 建房→捕获房码→B(id40 `race-e2e-b@example.com`/`E2E_PASSWORD`，见 `race-setup.cjs` 造号)凭码加入→双方点 racestart 开跑→progress 每 2s 上报里程→A finish 结算排名→清理。实测核心链路 18/19（唯一 FAIL 是脚本清理：跑完后角色已离 race 视图找不到 `raceraceleave` 按钮，非功能 bug）。**房码捕获**：游戏对 `<id>_<frame>.png` 之外，`jinhuo:race:ok` 由父页 postToGame 发回 iframe，在 iframe 里 `window.addEventListener('message')` 捕获 `d.data.data.code`。race 视图按钮 id：racecreate/racejoin/racestart/racerefresh/raceraceleave。
 - **遗留小问题**：房间成员 username 显示「用户」（`session.username` 未透传），不影响功能。
 - **排查坑（CRITICAL）**：
   - games 表**列名是 `name` 不是 `title`**（`SELECT ... title ...` 直接报错），API/DOM 字段才是 title。

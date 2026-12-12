@@ -8,8 +8,8 @@ const BASE = 'http://localhost:5000';
 const RUN = 'jiling-run';
 const exec = '/root/.cache/ms-playwright/chromium-1161/chrome-linux/chrome';
 const ACCS = {
-  A: { email: 'game-dev-test@example.com', password: 'E2eA#2026x' },
-  B: { email: 'race-e2e-b@example.com',    password: 'E2eB#2026x' },
+  A: { email: 'game-dev-test@example.com', password: (process.env.E2E_PASSWORD || '') },
+  B: { email: 'race-e2e-b@example.com',    password: (process.env.E2E_PASSWORD || '') },
 };
 let pass = 0, fail = 0;
 function ok(name, cond, detail) {

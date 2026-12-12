@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const BASE = 'http://localhost:5000';
 const RUN = 'jiling-run';
 const EMAIL = 'game-dev-test@example.com';
-const PASS = 'E2eA#2026x';
+const PASS = (process.env.E2E_PASSWORD || '');
 const SHOT_DIR = '/tmp/diag-shots';
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 

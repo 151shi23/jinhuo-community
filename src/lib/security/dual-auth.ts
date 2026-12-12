@@ -160,7 +160,7 @@ export async function checkAdminAuth(
 
 /**
  * 邮箱脱敏：保留首尾字符，中间用 * 替代
- * 例如：superadmin@example.com → 1***********1@163.com
+ * 例如：superadmin@example.com → s***n@example.com
  */
 export function maskEmail(email: string): string {
   if (!email || !email.includes('@')) return '***@***.***';

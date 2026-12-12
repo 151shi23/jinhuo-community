@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { SignJWT } = require('jose').default || require('jose');
 const BASE = 'http://localhost:5000';
 const EMAIL = 'game-dev-test@example.com';
-const PASS = 'E2eA#2026x';
+const PASS = (process.env.E2E_PASSWORD || '');
 const SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
 
 async function makeJwt(expSec) {

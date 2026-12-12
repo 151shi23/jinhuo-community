@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const BASE = 'http://localhost:5000';
 const RUN = 'jiling-run';
 const exec = '/root/.cache/ms-playwright/chromium-1161/chrome-linux/chrome';
-const EMAIL = 'game-dev-test@example.com', PASS = 'E2eA#2026x';
+const EMAIL = 'game-dev-test@example.com', PASS = (process.env.E2E_PASSWORD || '');
 let pass=0, fail=0;
 const ok = (n,c,d) => { (c?pass++:fail++); console.log((c?'PASS ':'FAIL ')+n+(d?'  | '+String(d).slice(0,220):'')); };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));

@@ -469,7 +469,7 @@ defaults（代码内置安全值）
 
 | 方式 | scope_key | 场景 |
 |------|-----------|------|
-| 平台群 | `qq:783214905` | 某个 QQ 群内所有人共享同一套参数（群主/代理运营） |
+| 平台群 | `qq:100000000` | 某个 QQ 群内所有人共享同一套参数（群主/代理运营） |
 | 自定义组 | `grp:7`（`eco_groups` 表） | 跨群批量：VIP 组给更高限额、黑名单组进入冷场模式 |
 | 批量目标 | 一次调用传 `targets[]` | 临时给 5 个用户逐个下发（内部展开成多条 user scope） |
 
@@ -509,7 +509,7 @@ defaults（代码内置安全值）
 eco_config_scope (
   id SERIAL PRIMARY KEY,
   scope_type VARCHAR(8) NOT NULL,     -- global | group | user
-  scope_key VARCHAR(64) NOT NULL,     -- 'global' | 'qq:783214905' | 'grp:7' | 'qq:1008610086'
+  scope_key VARCHAR(64) NOT NULL,     -- 'global' | 'qq:100000000' | 'grp:7' | 'qq:1008610086'
   params JSONB NOT NULL,
   priority INT DEFAULT 0,
   expires_at TIMESTAMP,               -- 到期自动失效（临时活动参数）
@@ -602,7 +602,7 @@ eco_param_meta (key VARCHAR(64) PRIMARY KEY, type VARCHAR(16), min_val NUMERIC, 
 
 ```
 /调参 user qq:1008610086 casino.daily_wager_limit 50000 24h
-/调参 group qq:783214905 casino.max_stake_ratio 0.2
+/调参 group qq:100000000 casino.max_stake_ratio 0.2
 /调参 global market.fee_rate_meme 0.035
 /调参 reset user qq:1008610086 casino.daily_wager_limit
 /查参 user qq:1008610086        → 生效值 + 来源

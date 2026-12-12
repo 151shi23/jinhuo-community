@@ -12,7 +12,7 @@ const RUN = 'jiling-run';       // 唯一官方游戏
 const PONG = 'e2e-pong';        // 自建最小 html5 包（#board/#score）
 const BROKEN = 'e2e-broken';    // 自建坏包（file_key 不存在）
 const EMAIL_C = 'game-e2e-c@example.com';
-const PASS_BC = 'E2eB#2026x';
+const PASS_BC = (process.env.E2E_PASSWORD || '');
 
 const results = [];
 function record(name, pass, detail) {

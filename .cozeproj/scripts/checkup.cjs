@@ -142,7 +142,7 @@ async function collectCrash(page, store) {
   // 10. 登录态评价（静态 JWT 已过期，改为运行时登录）
   const loginRes = await page.request.post(`${BASE}/api/auth/login-password`, {
     headers: { 'sec-fetch-site': 'same-origin', 'Content-Type': 'application/json' },
-    data: { email: 'game-dev-test@example.com', password: 'E2eA#2026x' },
+    data: { email: 'game-dev-test@example.com', password: (process.env.E2E_PASSWORD || '') },
   });
   const loginJ = await loginRes.json().catch(() => ({}));
   const liveToken = String(loginJ?.token || loginJ?.data?.token || '');

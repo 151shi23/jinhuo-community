@@ -13,8 +13,8 @@ const { getDb } = require('coze-coding-dev-sdk');
 const BASE = 'http://localhost:5000';
 const EMAIL_A = 'game-dev-test@example.com';
 const EMAIL_B = 'game-e2e-b@example.com';
-const PASS_B = 'E2eB#2026x';
-const PASS_A = 'E2eA#2026x';
+const PASS_B = (process.env.E2E_PASSWORD || '');
+const PASS_A = (process.env.E2E_PASSWORD || '');
 const GOMOKU = 'gomoku-official';
 const TURN_TIMEOUT_SEC = 60;
 

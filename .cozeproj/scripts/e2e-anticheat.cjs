@@ -18,7 +18,7 @@ let TOKEN37 = ''; // 运行时登录获取（静态 JWT 已过期；user37 = gam
 const GAME = 'jiling-run';
 const EMAIL_B = 'game-e2e-b@example.com';
 const EMAIL_C = 'game-e2e-c@example.com';
-const PASS_BC = 'E2eB#2026x';
+const PASS_BC = (process.env.E2E_PASSWORD || '');
 
 const results = [];
 function record(name, pass, detail) {
@@ -60,7 +60,7 @@ function logJSON(label, obj) {
     const doLogin37 = async () => {
       const r = await api.request.post(`${BASE}/api/auth/login-password`, {
         headers: { 'sec-fetch-site': 'same-origin', 'Content-Type': 'application/json' },
-        data: { email: 'game-dev-test@example.com', password: 'E2eA#2026x' },
+        data: { email: 'game-dev-test@example.com', password: (process.env.E2E_PASSWORD || '') },
       });
       const j = await r.json().catch(() => ({}));
       return String(j?.token || j?.data?.token || '');

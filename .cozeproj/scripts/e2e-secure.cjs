@@ -19,7 +19,7 @@ const JSZip = require('jszip');
 const { getDb } = require('coze-coding-dev-sdk');
 
 const BASE = 'http://localhost:5000';
-const AUTHOR = { email: 'game-e2e-b@example.com', password: 'E2eB#2026x' };
+const AUTHOR = { email: 'game-e2e-b@example.com', password: (process.env.E2E_PASSWORD || '') };
 
 const results = [];
 let stepCount = 0;

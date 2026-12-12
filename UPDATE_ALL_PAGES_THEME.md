@@ -4,7 +4,7 @@
 
 ## 时间API校准功能
 
-新春倒计时现已集成时间API校准，使用 `https://api.xiaole.work/api/time/time.php?type=json` 获取准确的服务器时间。
+新春倒计时现已集成时间API校准，使用 `https://your-time-api.com/api/time/time.php?type=json` 获取准确的服务器时间。
 
 ### 实现原理
 - 组件初始化时获取服务器时间

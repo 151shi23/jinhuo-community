@@ -6,7 +6,7 @@ const bcrypt = require('bcryptjs');
   const em = 'race-e2e-b@example.com';
   const dup = await db.execute(`SELECT id, email FROM users WHERE email='${em}'`);
   if (dup.rows && dup.rows.length) { console.log('B 已存在 id:', JSON.stringify(dup.rows[0])); process.exit(0); }
-  const hash = bcrypt.hashSync('E2eB#2026x', 10);
+  const hash = bcrypt.hashSync((process.env.E2E_PASSWORD || ''), 10);
   const ins = await db.execute(`INSERT INTO users (email, password_hash, nickname, created_at) VALUES ('${em}','${hash}','竞速B',NOW()) RETURNING id`);
   console.log('B 新插 id:', JSON.stringify(ins.rows));
   process.exit(0);
