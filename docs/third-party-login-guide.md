@@ -1,195 +1,446 @@
-# 第三方授权登录功能文档
+# 第三方登录接口参考
 
-## 概述
+> 一句话定位：面向接入第三方登录的前后端开发者，说明 QQ、微信登录与邮箱绑定相关接口的请求参数、响应结构、错误码与调用顺序。
 
-当前系统已添加13种第三方授权登录选项，但目前仅展示UI，实际功能尚未开放。用户点击时会显示"测试中未开放"的提示。
+## 文档信息
 
-## 支持的第三方登录平台
+| 项 | 内容 |
+|----|------|
+| 文档版本 | v1.1 |
+| 适用范围 | 本站 `/api/auth/*` 第三方登录、验证码与邮箱绑定接口 |
+| 更新日期 | 2026-12-12 |
 
-1. **QQ** - 腾讯QQ账号登录
-2. **微信** - 微信账号登录
-3. **微博** - 微博账号登录
-4. **抖音** - 抖音账号登录
-5. **GitHub** - GitHub账号登录
-6. **百度** - 百度账号登录
-7. **钉钉** - 钉钉账号登录
-8. **支付宝** - 支付宝账号登录
-9. **淘宝** - 淘宝账号登录
-10. **微软** - Microsoft账号登录
-11. **腾讯云** - 腾讯云账号登录
-12. **小米** - 小米账号登录
-13. **华为** - 华为账号登录
+## 1. 概述
 
-## 当前实现
+本平台提供第三方授权登录能力：用户使用 QQ 或微信授权后，已绑定用户直接登录；首次登录用户需绑定邮箱并设置密码。平台侧应用申请与回调配置流程见 [第三方登录配置与接入指南](../THIRD_PARTY_LOGIN.md)。
 
-### 前端组件
+### 1.1 平台支持情况
 
-- **组件位置**: `src/components/third-party-login.tsx`
-- **功能**: 展示第三方登录按钮组
-- **交互**: 点击按钮触发 `onNotAvailable` 回调
+| 平台 | 接口状态 | 说明 |
+|------|----------|------|
+| QQ | 已接入 | 支持授权登录与邮箱绑定 |
+| 微信 | 已接入 | 支持扫码授权登录与邮箱绑定 |
+| 微博、抖音、GitHub、百度、钉钉、支付宝、淘宝、微软、腾讯云、小米、华为 | 仅入口占位 | 点击提示「该功能正在测试中，暂未开放」 |
 
-### 登录页面集成
+### 1.2 调用顺序
 
-- **位置**: `src/app/page.tsx`
-- **显示时机**: 仅在"登录"模式下显示
-- **用户行为**: 点击后显示模态框，提示功能未开放
+1. 前端调用授权发起接口（`/api/auth/oauth/{provider}`），拿到 `authUrl` 与 `state`。
+2. 浏览器跳转到 `authUrl`，用户在平台完成授权。
+3. 平台回跳至 `/auth/callback/{provider}` 页面，页面从 URL 取出 `code`。
+4. 页面调用回调接口（`/api/auth/callback/{provider}`）：
+   - 返回 `user`：已绑定，登录完成。
+   - 返回 `needsBinding: true`：首次登录，携带 `provider` 与 `openid` 跳转 `/auth/bind-email`。
+5. 绑定页调用验证码接口（`/api/auth/send-code`）获取邮箱验证码。
+6. 绑定页调用绑定接口（`/api/auth/bind-email`）完成注册并登录。
 
-### 用户体验
+### 1.3 鉴权说明
 
-1. 用户在登录页面看到"或使用以下方式登录"分隔线
-2. 显示13个彩色图标按钮，每个代表一个第三方平台
-3. 点击任意按钮弹出提示框
-4. 提示框显示：
-   - 平台名称
-   - "该功能正在测试中，暂未开放"
-   - 提示信息："通过授权登录的用户需要绑定邮箱和设置密码"
+- 全部接口不校验 `Authorization` 令牌，依赖浏览器同源会话与平台密钥在服务端的保密性。
+- 平台密钥（App Secret）仅在服务端使用，任何情况下不得下发到前端。
 
-## 未来实现方案
+## 2. 基础信息
 
-### 1. OAuth 2.0 流程
+| 项 | 内容 |
+|----|------|
+| 基础地址 | `https://example.com` |
+| 协议 | 仅 HTTPS |
+| 请求体格式 | `application/json` |
+| 响应体格式 | `application/json` |
+| 鉴权方式 | 无（浏览器同源会话） |
+| 字符编码 | UTF-8 |
 
-#### 前端实现
-```typescript
-// 伪代码示例
-const handleOAuthLogin = async (provider: string) => {
-  // 重定向到第三方授权页面
-  const authUrl = `/api/auth/oauth/${provider}`;
-  window.location.href = authUrl;
-};
+## 3. 通用约定
+
+### 3.1 通用请求头
+
+| 请求头 | 必填 | 说明 |
+|--------|------|------|
+| `Content-Type` | 是 | 固定 `application/json` |
+| `Accept` | 否 | 建议 `application/json` |
+| `Cookie` | 否 | 浏览器自动携带，用于登录态恢复 |
+
+### 3.2 `state` 的使用
+
+- 授权发起接口返回的 `state` 需与 `authUrl` 一并使用，平台回调时会原样带回。
+- 建议前端在进入授权前保存 `state`，回调后比对，防止 CSRF 与授权会话串号。
+- `state` 为一次性随机串，不应跨会话复用。
+
+### 3.3 响应结构
+
+- 成功：直接返回业务对象，不使用统一的 `code`/`data` 外层包裹。
+- 失败：返回 `{"error": "..."}`，`error` 为可直接展示的错误描述；邮件相关失败额外返回 `code` 字段。
+
+### 3.4 错误响应规范
+
+```json
+{
+  "error": "验证码无效或已过期"
+}
 ```
 
-#### 后端实现
-```typescript
-// 伪代码示例
-// /api/auth/oauth/[provider]/route.ts
-export async function GET(request: Request, { params }: { params: { provider: string } }) {
-  const { provider } = params;
-  const clientId = process.env[`${provider.toUpperCase()}_CLIENT_ID`];
-  const redirectUri = process.env[`${provider.toUpperCase()}_REDIRECT_URI`];
+```json
+{
+  "error": "邮件服务暂未配置，请联系管理员",
+  "code": "SMTP_NOT_CONFIGURED"
+}
+```
 
-  const authUrl = getOAuthUrl(provider, clientId, redirectUri);
-  return NextResponse.redirect(authUrl);
-};
+- `4xx`：参数缺失或业务校验不通过，需修正请求后重试。
+- `5xx`：服务端或上游平台异常，可提示用户稍后重试。
+- `503`：依赖服务（邮件服务、维护模式）不可用。
 
-// /api/auth/callback/[provider]/route.ts
-export async function GET(request: Request, { params }: { params: { provider: string } }) {
-  const { searchParams } = new URL(request.url);
-  const code = searchParams.get('code');
+### 3.5 频率限制
 
-  // 使用code换取access_token
-  const accessToken = await exchangeCodeForToken(provider, code);
+| 限制项 | 规则 |
+|--------|------|
+| 验证码发送 | 页面侧 60 秒冷却，冷却结束前不可重复提交 |
+| 验证码有效期 | 5 分钟，使用后立即失效 |
+| 同一邮箱验证码 | 仅保留最近一条，重新获取会覆盖旧值 |
+| 平台授权频率 | 由 QQ互联、微信开放平台各自限制 |
 
-  // 获取用户信息
-  const userInfo = await getUserInfo(provider, accessToken);
+## 4. 接口清单
 
-  // 检查是否已绑定邮箱
-  let user = await findUserByOAuth(provider, userInfo.id);
+| 方法 | 路径 | 说明 | 鉴权 |
+|------|------|------|------|
+| POST | `/api/auth/oauth/qq` | 获取 QQ 授权地址 | 无 |
+| POST | `/api/auth/oauth/wechat` | 获取微信授权地址 | 无 |
+| POST | `/api/auth/callback/qq` | QQ 授权回调处理 | 无 |
+| POST | `/api/auth/callback/wechat` | 微信授权回调处理 | 无 |
+| POST | `/api/auth/send-code` | 发送邮箱验证码 | 无 |
+| POST | `/api/auth/bind-email` | 绑定邮箱并创建账号 | 无 |
 
-  if (!user) {
-    // 新用户，跳转到绑定页面
-    const tempToken = generateTempToken(userInfo);
-    return NextResponse.redirect(`/bind-email?token=${tempToken}`);
+## 5. 接口详情
+
+### 5.1 获取 QQ 授权地址
+
+功能说明：生成 QQ 授权地址与随机 `state`，前端拿到后跳转。
+
+请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `redirectUri` | 是 | string | 授权成功后的回跳地址，建议为 `https://example.com/auth/callback/qq` |
+
+请求示例：
+
+```bash
+curl -X POST https://example.com/api/auth/oauth/qq \
+  -H "Content-Type: application/json" \
+  -d '{"redirectUri":"https://example.com/auth/callback/qq"}'
+```
+
+成功响应：
+
+```json
+{
+  "authUrl": "https://graph.qq.com/oauth2.0/authorize?response_type=code&client_id=<QQ_CLIENT_ID>&redirect_uri=https%3A%2F%2Fexample.com%2Fauth%2Fcallback%2Fqq&state=<STATE>&scope=get_user_info",
+  "state": "<STATE>"
+}
+```
+
+失败响应：
+
+```json
+{
+  "error": "缺少回调地址"
+}
+```
+
+### 5.2 获取微信授权地址
+
+功能说明：生成微信扫码登录地址与随机 `state`，前端拿到后跳转。
+
+请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `redirectUri` | 是 | string | 授权成功后的回跳地址，建议为 `https://example.com/auth/callback/wechat` |
+
+请求示例：
+
+```bash
+curl -X POST https://example.com/api/auth/oauth/wechat \
+  -H "Content-Type: application/json" \
+  -d '{"redirectUri":"https://example.com/auth/callback/wechat"}'
+```
+
+成功响应：
+
+```json
+{
+  "authUrl": "https://open.weixin.qq.com/connect/qrconnect?appid=<WECHAT_APP_ID>&redirect_uri=https%3A%2F%2Fexample.com%2Fauth%2Fcallback%2Fwechat&response_type=code&scope=snsapi_login&state=<STATE>#wechat_redirect",
+  "state": "<STATE>"
+}
+```
+
+失败响应：
+
+```json
+{
+  "error": "缺少回调地址"
+}
+```
+
+### 5.3 QQ 授权回调处理
+
+功能说明：使用授权码换取平台用户信息，已绑定则返回用户，未绑定则返回绑定所需信息。
+
+请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `code` | 是 | string | 平台回跳时携带的授权码 |
+| `state` | 否 | string | 平台回跳时携带的 `state`，用于比对 |
+
+请求示例：
+
+```bash
+curl -X POST https://example.com/api/auth/callback/qq \
+  -H "Content-Type: application/json" \
+  -d '{"code":"<AUTH_CODE>","state":"<STATE>"}'
+```
+
+成功响应（已绑定，直接登录）：
+
+```json
+{
+  "user": {
+    "id": 1,
+    "email": "1***@example.com",
+    "username": "示例昵称",
+    "bio": null,
+    "avatar": "https://example.com/avatar.png",
+    "experience": 0,
+    "contribution_points": 0,
+    "ban_status": "active",
+    "role": "user",
+    "created_at": "2026-01-01T00:00:00.000Z"
   }
-
-  // 已绑定，直接登录
-  return NextResponse.json({ user });
-};
+}
 ```
 
-### 2. 绑定邮箱流程
+成功响应（未绑定，需绑定邮箱）：
 
-#### 绑定页面
-- **路由**: `/bind-email`
-- **功能**: 
-  1. 输入邮箱地址
-  2. 发送验证码
-  3. 输入验证码
-  4. 设置密码
-  5. 完成绑定
-
-#### 数据库设计
-```sql
--- 扩展users表
-ALTER TABLE users ADD COLUMN oauth_provider VARCHAR(50);
-ALTER TABLE users ADD COLUMN oauth_id VARCHAR(255);
-ALTER TABLE users ADD COLUMN oauth_token TEXT;
-
--- 创建唯一索引
-CREATE UNIQUE INDEX idx_oauth_provider_id ON users(oauth_provider, oauth_id);
+```json
+{
+  "needsBinding": true,
+  "openid": "<OPENID>",
+  "userInfo": {
+    "nickname": "示例昵称",
+    "avatar": "https://example.com/avatar.png"
+  }
+}
 ```
 
-### 3. 安全考虑
+失败响应：
 
-- **Token加密**: 存储的OAuth token应加密保存
-- **Token刷新**: 实现refresh_token机制
-- **会话管理**: OAuth登录与密码登录使用相同的会话管理
-- **防CSRF**: OAuth请求添加state参数防止CSRF攻击
-
-### 4. 配置管理
-
-需要在环境变量中配置各平台的OAuth应用信息：
-
-```env
-# QQ
-QQ_CLIENT_ID=your_qq_client_id
-QQ_CLIENT_SECRET=your_qq_client_secret
-QQ_REDIRECT_URI=https://yourdomain.com/api/auth/callback/qq
-
-# 微信
-WECHAT_APP_ID=your_wechat_app_id
-WECHAT_APP_SECRET=your_wechat_app_secret
-WECHAT_REDIRECT_URI=https://yourdomain.com/api/auth/callback/wechat
-
-# GitHub
-GITHUB_CLIENT_ID=your_github_client_id
-GITHUB_CLIENT_SECRET=your_github_client_secret
-GITHUB_REDIRECT_URI=https://yourdomain.com/api/auth/callback/github
-
-# ... 其他平台类似
+```json
+{
+  "error": "缺少授权码"
+}
 ```
 
-### 5. 实现优先级
+```json
+{
+  "error": "未获取到access_token"
+}
+```
 
-根据用户需求和技术复杂度，建议实现顺序：
+### 5.4 微信授权回调处理
 
-1. **GitHub** - 实现最简单，适合作为测试
-2. **微信** - 用户需求高，官方文档完善
-3. **QQ** - 用户需求高，官方文档完善
-4. **钉钉** - 企业用户可能需要
-5. **其他平台** - 根据实际需求逐步添加
+功能说明：使用授权码换取微信用户信息，已绑定则返回用户，未绑定则返回绑定所需信息。
 
-### 6. 测试流程
+请求参数：
 
-1. 申请各平台的OAuth应用
-2. 配置回调地址
-3. 测试授权流程
-4. 测试绑定邮箱流程
-5. 测试登录流程
-6. 测试重复登录
-7. 测试账号解绑
+| 参数 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `code` | 是 | string | 平台回跳时携带的授权码 |
+| `state` | 否 | string | 平台回跳时携带的 `state`，用于比对 |
 
-## 依赖库建议
+请求示例：
 
-- `next-auth` - 现成的OAuth处理库
-- `axios` - HTTP请求库
-- `crypto-js` - 加密工具（用于token加密）
-- `jsonwebtoken` - JWT token生成
+```bash
+curl -X POST https://example.com/api/auth/callback/wechat \
+  -H "Content-Type: application/json" \
+  -d '{"code":"<AUTH_CODE>","state":"<STATE>"}'
+```
 
-## 注意事项
+成功响应（已绑定，直接登录）：
 
-1. **各平台差异**: 不同OAuth实现的细节可能有差异
-2. **Token有效期**: 不同平台的access_token有效期不同
-3. **用户信息**: 获取的用户信息字段可能不同
-4. **回调地址**: 必须在OAuth应用中配置正确的回调地址
-5. **HTTPS**: 生产环境必须使用HTTPS
-6. **隐私政策**: 需要更新隐私政策，说明第三方登录的数据处理方式
+```json
+{
+  "user": {
+    "id": 1,
+    "email": "1***@example.com",
+    "username": "示例昵称",
+    "bio": null,
+    "avatar": "https://example.com/avatar.png",
+    "experience": 0,
+    "contribution_points": 0,
+    "ban_status": "active",
+    "role": "user",
+    "created_at": "2026-01-01T00:00:00.000Z"
+  }
+}
+```
 
-## 相关文件
+成功响应（未绑定，需绑定邮箱）：
 
-- 前端组件: `src/components/third-party-login.tsx`
-- 登录页面: `src/app/page.tsx`
-- 待实现:
-  - `src/app/api/auth/oauth/[provider]/route.ts`
-  - `src/app/api/auth/callback/[provider]/route.ts`
-  - `src/app/bind-email/page.tsx`
-  - `src/app/api/bind-email/route.ts`
+```json
+{
+  "needsBinding": true,
+  "openid": "<OPENID>",
+  "userInfo": {
+    "nickname": "示例昵称",
+    "avatar": "https://example.com/avatar.png"
+  }
+}
+```
+
+失败响应：
+
+```json
+{
+  "error": "缺少授权码"
+}
+```
+
+```json
+{
+  "error": "未获取到access_token或openid"
+}
+```
+
+### 5.5 发送邮箱验证码
+
+功能说明：向指定邮箱发送 6 位数字验证码，用于第三方登录后的邮箱绑定。
+
+请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `email` | 是 | string | 接收验证码的邮箱，如 `user@example.com` |
+
+请求示例：
+
+```bash
+curl -X POST https://example.com/api/auth/send-code \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com"}'
+```
+
+成功响应：
+
+```json
+{
+  "message": "验证码已发送"
+}
+```
+
+失败响应：
+
+```json
+{
+  "error": "邮箱地址无效"
+}
+```
+
+```json
+{
+  "error": "邮件服务暂未配置，请联系管理员",
+  "code": "SMTP_NOT_CONFIGURED"
+}
+```
+
+### 5.6 绑定邮箱并创建账号
+
+功能说明：校验邮箱验证码后创建平台账号，并写入第三方账号绑定关系。
+
+请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `email` | 是 | string | 待绑定的邮箱，如 `user@example.com` |
+| `password` | 是 | string | 登录密码，建议不少于 6 位 |
+| `code` | 是 | string | 邮箱收到的 6 位验证码 |
+| `provider` | 是 | string | 平台标识，取值 `qq` 或 `wechat` |
+| `openid` | 是 | string | 回调接口返回的 `openid` |
+
+请求示例：
+
+```bash
+curl -X POST https://example.com/api/auth/bind-email \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"<PASSWORD>","code":"123456","provider":"qq","openid":"<OPENID>"}'
+```
+
+成功响应：
+
+```json
+{
+  "message": "绑定成功",
+  "user": {
+    "id": 1,
+    "email": "1***@example.com",
+    "username": "user",
+    "bio": null,
+    "avatar": null,
+    "experience": 0,
+    "contribution_points": 0,
+    "ban_status": "active",
+    "role": "user",
+    "created_at": "2026-01-01T00:00:00.000Z"
+  }
+}
+```
+
+失败响应：
+
+```json
+{
+  "error": "验证码无效或已过期"
+}
+```
+
+```json
+{
+  "error": "该邮箱已被注册"
+}
+```
+
+```json
+{
+  "error": "缺少必要的授权信息"
+}
+```
+
+## 6. 错误码
+
+| 错误码 | HTTP 状态 | 说明 | 处理建议 |
+|--------|-----------|------|----------|
+| `缺少回调地址` | 400 | 授权发起未传 `redirectUri` | 补齐 `redirectUri` 后重试 |
+| `缺少授权码` | 400 | 回调请求体中没有 `code` | 检查回跳参数，提示用户重新授权 |
+| `缺少必要的授权信息` | 400 | 绑定请求缺少 `provider` 或 `openid` | 从回调结果透传这两个字段 |
+| `邮箱地址无效` | 400 | 邮箱为空或不含 `@` | 前端校验邮箱格式后再提交 |
+| `验证码无效或已过期` | 400 | 验证码不存在、已使用或超过 5 分钟 | 重新获取验证码 |
+| `该邮箱已被注册` | 400 | 邮箱已存在平台账号 | 更换邮箱，或改用邮箱密码登录 |
+| `不支持的授权平台` | 500 | `provider` 不是 `qq` 或 `wechat` | 校验平台标识取值 |
+| `授权失败，请稍后再试` | 500 | 生成授权地址时出现异常 | 检查服务端配置与日志 |
+| `未获取到access_token` | 500 | QQ 令牌接口未返回 `access_token` | 重新授权，核对应用密钥 |
+| `获取QQ OpenID失败` | 500 | QQ 用户标识解析失败 | 核对 `access_token` 有效性 |
+| `未获取到access_token或openid` | 500 | 微信令牌接口返回异常 | 重新授权，核对应用密钥 |
+| `授权登录失败` | 500 | 回调处理的兜底错误 | 结合 `error` 文案定位上游失败原因 |
+| `绑定失败，请稍后再试` | 500 | 绑定流程异常 | 检查服务可用性后重试 |
+| `SMTP_NOT_CONFIGURED` | 503 | 邮件服务未配置 | 由运维补齐邮件服务配置 |
+| `SMTP_CONNECTION_FAILED` | 503 | 邮件服务连接失败 | 检查网络与凭据 |
+| `SMTP_SEND_FAILED` | 503 | 邮件发送失败 | 检查收件地址与发信配额 |
+| `系统维护中，请稍后再试` | 503 | 平台处于维护模式 | 待维护结束后重试 |
+
+> `error` 字段为可直接展示的中文描述；大写错误码（如 `SMTP_NOT_CONFIGURED`）通过响应中的 `code` 字段返回。
+
+## 7. 版本变更
+
+| 版本 | 日期 | 变更内容 |
+|------|------|----------|
+| v1.0.0 | 2025-01-24 | 首版：说明 13 个平台入口的占位状态、OAuth 方案与绑定流程 |
+| v1.1 | 2026-12-12 | 重构为接口参考，补充 QQ/微信 已实现接口的请求、响应与错误码，移除内部实现与数据存储设计 |

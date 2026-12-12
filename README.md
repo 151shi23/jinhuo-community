@@ -12,7 +12,7 @@
 [![WebSocket](https://img.shields.io/badge/WebSocket-ws-FF6C37?logo=websocket&logoColor=white)](https://github.com/websockets/ws)
 [![Node](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 
-[项目简介](#-项目简介) · [规模数据](#-规模数据) · [功能模块](#-功能模块详解) · [技术栈](#-技术栈) · [系统架构](#-系统架构) · [数据模型](#-数据模型) · [快速开始](#-快速开始) · [环境变量](#-环境变量) · [部署](#-部署) · [开发规范](#-开发规范) · [文档索引](#-文档索引)
+[项目简介](#-项目简介) · [规模数据](#-规模数据) · [功能模块](#-功能模块详解) · [技术栈](#-技术栈) · [系统架构](#-系统架构) · [数据模型](#-数据模型) · [快速开始](#-快速开始) · [环境变量](#-环境变量) · [部署](#-部署) · [开发规范](#-开发规范) · [对外文档](#-对外文档)
 
 </div>
 
@@ -261,7 +261,7 @@ AEGIS 是贯穿全站的智能风控与处罚系统，分为**五层**：
 - **颗粒化定制**：背景、配色、字体、布局、导航、按钮、卡片、输入框、悬浮按钮等全局到元素级
 - **参数体系**：100+ 可调参数（颜色 / 渐变 / 图片 / 滑块 / 数值 / 枚举 / 开关 / 文本）+ 80+ 特效 + 23 种动画
 - **主题商店**：浏览、详情、上传、我的主题（`theme-store-v3/*`），管理端主题编辑器
-- **配套**：自定义界面配置（`docs/custom-interface.md`）、春节主题（`NEWYEAR_THEME.md`）、帖子皮肤、字体大小、ZHONGKAO 主题 Hook
+- **配套**：自定义界面配置、节日主题包、帖子皮肤、字体大小、ZHONGKAO 主题 Hook
 - **渲染引擎**：`src/lib/theme-system/theme-engine.ts`、参数定义 `theme-params.ts`（65KB）
 
 ### 9️⃣ AI 能力
@@ -286,7 +286,7 @@ AEGIS 是贯穿全站的智能风控与处罚系统，分为**五层**：
 | 软件资源分发 | 文件包模型、版本与下载统计 | [docs/software-resource-api.md](./docs/software-resource-api.md) |
 | AstrBot 机器人 | 账号绑定、功能解锁、赌场 / 股市经济设计 | [docs/astrbot-api.md](./docs/astrbot-api.md) |
 | Minecraft | 网页版 MC（WebSocket → TCP 桥）、模组排行榜、MC API / MCP、指令与任务 | [MC_API_DOCS.md](./MC_API_DOCS.md) |
-| 渠道运营 | 抖音内嵌、春晚直播弹窗、IndexNow 提交、B 站直播状态 | [docs/douyin-embed-guide.md](./docs/douyin-embed-guide.md) |
+| 渠道运营 | 抖音内嵌、直播弹窗、IndexNow 提交、B 站直播状态 | — |
 
 ### 1️⃣1️⃣ 管理后台（30 页）
 
@@ -549,7 +549,7 @@ Nginx 要点：
 
 - 反向代理 `5000`，并透传 WebSocket：`proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`
 - 开启 HTTPS，否则 Turnstile、OAuth 回调与支付回调均不可用
-- 真实 IP 还原与 Cloudflare 网段配置见 [CLOUDFLARE_FIREWALL_GUIDE.md](./CLOUDFLARE_FIREWALL_GUIDE.md)
+- 若前置 CDN / WAF，需在反向代理层还原真实客户端 IP（`X-Forwarded-For` / `CF-Connecting-IP`），并在限流与风控中信任对应网段
 
 ### 方式二：Coze 平台
 
@@ -626,7 +626,7 @@ return NextResponse.json({ error: '错误信息' }, { status: 400 });
 - 动效：150–200ms，入场用 opacity + translateY
 - 禁止：彩虹渐变、大面积白色背景、emoji 充当功能图标
 
-完整规范见 [DESIGN.md](./DESIGN.md) 与 [AGENTS.md](./AGENTS.md)。
+新增页面请沿用上述令牌与断点约定，保持全站视觉与交互一致。
 
 ---
 
@@ -641,34 +641,36 @@ return NextResponse.json({ error: '错误信息' }, { status: 400 });
 
 ---
 
-## 📚 文档索引
+## 📚 对外文档
+
+以下文档面向**外部接入方**（App / 机器人 / 第三方应用开发者），均已脱敏，示例域名统一为 `https://example.com`。
+
+### 客户端接入
 
 | 文档 | 内容 |
 |------|------|
-| [AGENTS.md](./AGENTS.md) | 开发规范（JWT / 校验 / 管理员 / SQL / 响应）、AEGIS v2、短视频绑定、AI、MC 排行、网页版 MC、资源分发、AstrBot、抽奖、赛事、插件、游戏安检与裁判、主题商店 |
-| [烬火社区技术解析.md](./烬火社区技术解析.md) | 架构实践：反爬中间件、AEGIS 神经网络、插件系统、赛事引擎、SSE 流式 AI、网页版 Minecraft、设计系统 |
-| [DESIGN.md](./DESIGN.md) | 深色主题设计系统：配色、文字层级、圆角阴影、动效与设计禁忌、登录页规范 |
-| [NEWYEAR_THEME.md](./NEWYEAR_THEME.md) | 春节主题与新年活动视觉规范 |
-| [UPDATE_ALL_PAGES_THEME.md](./UPDATE_ALL_PAGES_THEME.md) | 全站页面主题改造说明 |
-| [ANDROID_API.md](./ANDROID_API.md) / [MOBILE_DEV_API.md](./MOBILE_DEV_API.md) | Android / 移动端接入 |
-| [MC_API_DOCS.md](./MC_API_DOCS.md) | Minecraft 数据接口 |
-| [THIRD_PARTY_LOGIN.md](./THIRD_PARTY_LOGIN.md) | 第三方登录接入 |
-| [CLOUDFLARE_FIREWALL_GUIDE.md](./CLOUDFLARE_FIREWALL_GUIDE.md) | Cloudflare 防火墙、真实 IP、WAF 规则 |
-| [docs/OAUTH_SYSTEM.md](./docs/OAUTH_SYSTEM.md) | OAuth 2.0 第三方授权系统开发者文档 |
-| [docs/activation-api.md](./docs/activation-api.md) | 软件功能激活码系统接入（v2） |
-| [docs/app-ai-api.md](./docs/app-ai-api.md) | 软件端 AI API 接入（Android） |
-| [docs/astrbot-api.md](./docs/astrbot-api.md) | AstrBot 机器人联动（绑定 + 功能解锁） |
-| [docs/bot-casino-design.md](./docs/bot-casino-design.md) | AstrBot 赌场 / 股市经济系统设计 |
-| [docs/software-resource-api.md](./docs/software-resource-api.md) | 软件资源下载 App 端接入 |
-| [docs/software-resource-server.md](./docs/software-resource-server.md) | 软件资源下载服务端设计（v3 文件包模型） |
-| [docs/custom-interface.md](./docs/custom-interface.md) | 自定义界面配置 |
-| [docs/SMTP_CONFIG.md](./docs/SMTP_CONFIG.md) | SMTP 邮件服务配置（QQ / Gmail / 163） |
-| [docs/DEPLOY_ENV_CONFIG.md](./docs/DEPLOY_ENV_CONFIG.md) | 部署环境变量配置指南 |
-| [docs/douyin-embed-guide.md](./docs/douyin-embed-guide.md) | 抖音内嵌视频配置 |
-| [docs/spring-festival-live-*.md](./docs) | 春晚直播弹窗配置与测试 |
-| [docs/time-api-usage.md](./docs/time-api-usage.md) | 时间 API 校准 |
-| [docs/Minecraft_Wiki_数据分析.md](./docs/Minecraft_Wiki_数据分析.md) | 中文 MC Wiki API 分析 |
-| [docs/网易__我的世界_开发者数据接口解析.md](./docs/网易__我的世界_开发者数据接口解析.md) | 网易 MC 开发者后台接口解析 |
+| [ANDROID_API.md](./ANDROID_API.md) | Android 客户端接口参考：认证、用户、内容、频道、游戏、赛事等 |
+| [MOBILE_DEV_API.md](./MOBILE_DEV_API.md) | 移动端接入指南：设备注册、启动初始化、登录态与错误处理 |
+| [docs/activation-api.md](./docs/activation-api.md) | 软件功能激活码：签名协议、两阶段核销（verify / confirm / release）、错误码 |
+| [docs/app-ai-api.md](./docs/app-ai-api.md) | 软件端 AI 对话接口：SSE 流式输出、签名鉴权、限流与字段约束 |
+| [docs/software-resource-api.md](./docs/software-resource-api.md) | 软件资源下载：文件包与版本查询、下载授权 |
+| [MC_API_DOCS.md](./MC_API_DOCS.md) | Minecraft 数据接口：模组排行、成绩上报与查询 |
+
+### 开放平台与授权
+
+| 文档 | 内容 |
+|------|------|
+| [THIRD_PARTY_LOGIN.md](./THIRD_PARTY_LOGIN.md) | 第三方登录平台配置：应用申请、回调配置、绑定与解绑 |
+| [docs/third-party-login-guide.md](./docs/third-party-login-guide.md) | 第三方登录接口参考：端点、参数、响应与错误码 |
+| [docs/OAUTH_SYSTEM.md](./docs/OAUTH_SYSTEM.md) | OAuth 2.0 授权服务：授权码模式、scope、Token 与错误码 |
+
+### 机器人与服务端约定
+
+| 文档 | 内容 |
+|------|------|
+| [docs/astrbot-api.md](./docs/astrbot-api.md) | AstrBot 机器人联动：账号绑定、功能解锁与接口约定 |
+| [docs/software-resource-server.md](./docs/software-resource-server.md) | 资源分发服务端约定：文件包模型、版本校验、下载授权与幂等 |
+
 
 ---
 
