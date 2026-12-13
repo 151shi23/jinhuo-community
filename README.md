@@ -11,6 +11,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![WebSocket](https://img.shields.io/badge/WebSocket-ws-FF6C37?logo=websocket&logoColor=white)](https://github.com/websockets/ws)
 [![Node](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License](https://img.shields.io/badge/License-MIT-3DA639.svg)](LICENSE)
 
 [项目简介](#-项目简介) · [规模数据](#-规模数据) · [功能模块](#-功能模块详解) · [技术栈](#-技术栈) · [系统架构](#-系统架构) · [数据模型](#-数据模型) · [快速开始](#-快速开始) · [环境变量](#-环境变量) · [部署](#-部署) · [开发规范](#-开发规范) · [对外文档](#-对外文档)
 
@@ -706,7 +707,18 @@ return NextResponse.json({ error: '错误信息' }, { status: 400 });
 
 ## 📄 许可
 
-本仓库暂未附带 `LICENSE` 文件，默认保留所有权利。如需二次开发、分发或商用，请先联系作者获取授权。
+[MIT](LICENSE) © 2026 151shi123
+
+| 事项 | 是否允许 | 说明 |
+|---|---|---|
+| **商用** | ✅ 允许 | 直接用于商业项目、内部系统、对外提供付费服务，均无需另行联系作者、无版税、无申请流程 |
+| **署名** | ✅ 必须 | 保留本仓库的版权声明与许可声明（复制 `LICENSE` 到你的分发物即可），这是 MIT 的唯一义务 |
+| **修改 / 分发 / 私有部署** | ✅ 允许 | 改代码、改名、闭源分发、二次开发都不受限制，没有 copyleft 传染 |
+| **担保 / 责任** | ❌ 不提供 | 软件按「原样」提供，不附带任何明示或默示担保 |
+
+> 一句话：**拿去用，包括商用；只要别把 `LICENSE` 里的版权声明删掉。** 不需要先问作者。
+>
+> 若你的场景需要**不署名**（例如白标交付、贴牌发行），那不属于 MIT 的授权范围，需要单独洽谈。
 
 ---
 
